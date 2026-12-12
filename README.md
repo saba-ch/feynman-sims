@@ -24,6 +24,12 @@ Other commands:
 - `npm run preview`: serve the built site locally
 - `npm run typecheck`: type-check only
 
+## Online
+
+Every push to `main` builds the site and publishes it with GitHub Pages
+(`.github/workflows/deploy.yml`), so each sim also has its own link:
+https://saba-ch.github.io/feynman-sims/
+
 ## How it's organised
 
 ```
