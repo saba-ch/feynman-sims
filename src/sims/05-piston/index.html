@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>05 · Air under a piston</title>
+    <meta name="description" content="Interactive 3D simulation of Feynman Lectures Vol. I chapter 1, figure 1-3: real air, 125 nitrogen and 35 oxygen molecules, in a cylinder 8 nm wide with a piston on top. The molecules' hits on the piston add up to a steady push, the pressure, which matches p = NkT/V. Push the piston in and the gas gets hotter, pull it out and it cools, pump in more air and the pressure goes up. Graphs show pressure in bar and temperature in kelvin." />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="sim" class="sim"></div>
+    <div class="panel">
+      <h1>05 · Air under a piston</h1>
+      <p class="chapter">Feynman Vol. I, ch. 1, section 1-2, figure 1-3</p>
+      <p>
+        Feynman's next picture is a gas in a cylinder with a piston. Here it is real air:
+        <span style="color:#6e9cff">nitrogen</span> and <span style="color:#ff6b6b">oxygen</span>
+        molecules, two atoms each, in a cylinder 8 nm wide.
+      </p>
+      <p>
+        Each molecule that hits the piston gives it a tiny knock. Trillions of knocks a second, even on this tiny piston,
+        add up to a steady push, and that push on each bit of area is the pressure. To keep the
+        piston where it is, you have to push back just as hard.
+      </p>
+      <h2>Try</h2>
+      <div id="controls"></div>
+      <p id="readout" class="readout"></p>
+      <h2>Notice</h2>
+      <p class="notice">
+        The grey line is the piston alone: it jumps around, because only a couple of molecules hit it
+        each picosecond. Averaged over many more knocks (blue, all the walls), it sits on the yellow
+        line, p = NkT/V. Pump in more air: more knocks, more pressure. Squeeze to half: each molecule
+        that meets the piston coming down bounces back faster, so the gas heats up by about 100 K. The
+        faster you push, the more it overshoots the dashed line. Pull the piston back out and it cools,
+        but not quite back to 300 K: a push at any real speed leaves a little heat behind.
+      </p>
+      <details>
+        <summary>What is real here, and what is simplified</summary>
+        <ul>
+          <li>Real sizes and units: nanometres (nm), picoseconds (ps, a trillionth of a second), kelvin (K, where 273 K is 0 °C), and bar (1 bar is the air pressure around you).</li>
+          <li>Real air molecules: nitrogen and oxygen in the right mix (78 to 21; the 1% argon is left out), real bond lengths, real sizes and stickiness. They spin as well as fly, but don't vibrate, which is also true of real air at room temperature (why is a quantum story, chapter 40).</li>
+          <li>The air starts at about 10 bar, ten times the air around you, so the cylinder isn't nearly empty. At 1 bar this cylinder would hold only about 15 molecules.</li>
+          <li>The piston has no weight: it moves at the speed you set, whatever the gas does. The walls are smooth and push molecules straight back.</li>
+          <li>"Not insulated" walls: every step all the molecules' speeds are nudged a little toward the wall temperature. Really, molecules would only gain or lose energy when they hit a wall.</li>
+          <li>The pressure is measured from the walls' push on the molecules. Real pressure gauges do the same over a much bigger area, so they don't jump around.</li>
+        </ul>
+      </details>
+      <p>Drag to orbit, scroll to zoom.</p>
+      <p><a href="../../../">All sims</a></p>
+    </div>
+    <div id="graphs" class="graphs"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

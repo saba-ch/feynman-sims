@@ -147,3 +147,19 @@ describe("drop and steam (section 1-2)", () => {
     expect(sys.potentialEnergy()).toBeCloseTo(withPull, 6);
   });
 });
+
+describe("pressure on the walls (section 1-2, the piston)", () => {
+  test("ceilingPush and wallPush add up each atom's push on the walls", () => {
+    const sys = new MolecularSystem([2, 2, 2], 0.8);
+    sys.glassStickiness = 0;
+    // An N2 standing upright with its top atom 0.02 nm inside the ceiling's reach.
+    const gap = MolecularSystem.wallGap;
+    const m = sys.add(N2, new Vec3(1, 2 - gap + 0.02 - 0.055, 1), [Math.SQRT1_2, 0, 0, Math.SQRT1_2]);
+    sys.forces()(sys.bodies, 0);
+    const top = Math.max(...sys.atomsOf(m).map((b) => b.position.y));
+    const expected = 20000 * (top - (2 - gap));
+    expect(sys.ceilingPush).toBeCloseTo(expected, 6);
+    expect(sys.wallPush).toBeCloseTo(expected, 6);
+    expect(expected).toBeGreaterThan(0);
+  });
+});

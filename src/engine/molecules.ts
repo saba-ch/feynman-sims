@@ -472,14 +472,39 @@ export class MolecularSystem {
   private static WALL = 0.1;
   private static WALL_K = 20000;
 
+  /** How close (nm) an atom's centre gets to a wall before the wall pushes back. */
+  static get wallGap(): number {
+    return MolecularSystem.WALL;
+  }
+
+  /**
+   * How hard the gas pushed on the ceiling (the lid, or a piston) during the
+   * last force calculation, in kJ/mol/nm: the sum of every atom's push on it.
+   * Divide by the ceiling's area for pressure (1 kJ/mol/nm^3 = 16.6 bar).
+   */
+  ceilingPush = 0;
+
+  /** Same, summed over all the walls (springs only, not the glass pull). */
+  wallPush = 0;
+
   private wallForces(f: Float64Array): void {
     const W = MolecularSystem.WALL, K = MolecularSystem.WALL_K;
+    this.ceilingPush = 0;
+    this.wallPush = 0;
     this.bodies.forEach((b, i) => {
       const p = [b.position.x, b.position.y, b.position.z];
       for (let ax = 0; ax < 3; ax++) {
         if (this.periodicSides && ax !== 1) continue;
-        if (p[ax] < W) f[3 * i + ax] += K * (W - p[ax]);
-        else if (p[ax] > this.size[ax] - W) f[3 * i + ax] -= K * (p[ax] - (this.size[ax] - W));
+        if (p[ax] < W) {
+          const push = K * (W - p[ax]);
+          f[3 * i + ax] += push;
+          this.wallPush += push;
+        } else if (p[ax] > this.size[ax] - W) {
+          const push = K * (p[ax] - (this.size[ax] - W));
+          f[3 * i + ax] -= push;
+          this.wallPush += push;
+          if (ax === 1) this.ceilingPush += push; // the atom pushes the ceiling up just as hard
+        }
       }
       if (b.kind === KIND.waterO && this.glassStickiness > 0) {
         // Floor, then the four side walls: each face's push along its axis.
