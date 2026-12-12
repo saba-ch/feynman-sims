@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>06 · Ice</title>
+    <meta name="description" content="Interactive 3D simulation of Feynman Lectures Vol. I chapter 1, figure 1-4: ice, made of 240 real water molecules in the six-sided pattern of ordinary ice, magnified about a billion times. Each molecule has four neighbours at the corners of a tetrahedron, leaving open channels, which is why ice floats. The molecules still jiggle in place. Warm it and the ice melts from the surface inward; a graph counts how many molecules are still in the ice pattern." />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="sim" class="sim"></div>
+    <div class="panel">
+      <h1>06 · Ice</h1>
+      <p class="chapter">Feynman Vol. I, ch. 1, section 1-2, figure 1-4</p>
+      <p>
+        Cool water down far enough and the molecules lock into a pattern: ice. Feynman's figure 1-4
+        shows it, and so does this: 240 real water molecules, each
+        <span style="color:#9fd8ff">oxygen</span> with its two <span style="color:#f0f0f0">hydrogens</span>,
+        in the pattern of ordinary ice. You are looking down its six-sided channels.
+      </p>
+      <p>
+        Every molecule holds hands with exactly 4 neighbours, at the corners of a tetrahedron, with
+        one hydrogen on each link between two oxygens. That arrangement is open, full of empty
+        channels, so ice takes more room than water and floats.
+      </p>
+      <h2>Try</h2>
+      <div id="controls"></div>
+      <p id="readout" class="readout"></p>
+      <h2>Notice</h2>
+      <p class="notice">
+        Even in ice the molecules jiggle: each one shakes about its own place, and that shaking is
+        its heat. The top and bottom layers have neighbours on one side only, so they shake more and
+        a few show red even when it's cold. Warm it up and the shaking grows until molecules at the surface break out of the
+        pattern (they turn <span style="color:#ff6b6b">red</span>): the ice melts from the outside
+        in. At 300 K the whole slab is liquid in about 10 ps. Cool it again and it does <i>not</i>
+        turn straight back into ice. Some molecules find 4 neighbours again, but in a jumble, with no
+        channels: a glass. Real freezing has to start somewhere and grow, which takes far longer than
+        the picoseconds we can watch here.
+      </p>
+      <details>
+        <summary>What is real here, and what is simplified</summary>
+        <ul>
+          <li>Real sizes: oxygens 0.276 nm apart, the repeating box of ice 0.45 by 0.78 by 0.73 nm. Time in picoseconds (ps), temperature in kelvin (K, 273 K is 0 °C).</li>
+          <li>Water is the same SPC/E model as in 03 and 04. It is good, but not perfect: its ice melts at about 215 K, not 273 K. So here "room temperature" melts ice much faster than real ice would melt, and the button for the melting point uses the model's 215 K.</li>
+          <li>The hydrogens follow the "ice rules" (one on each link, two on each oxygen), but which way each link points is chosen at random, as in real ice.</li>
+          <li>The sides wrap around (what leaves on the left comes back on the right), so this is really a small piece of an endless sheet of ice. We draw it three times each way so the pattern is easy to see; only the middle piece, in the grey box, is computed.</li>
+          <li>"In the ice pattern" means a molecule's 4 nearest neighbours have stayed close to a tetrahedron's corners for the last picosecond or so (a "tetrahedral order" above 0.8 out of 1).</li>
+          <li>Heating: every step, the molecules' speeds are nudged toward the heater's temperature. Really the heat would come in from outside.</li>
+        </ul>
+      </details>
+      <p>Drag to orbit, scroll to zoom.</p>
+      <p><a href="../../../">All sims</a></p>
+    </div>
+    <div id="graphs" class="graphs"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

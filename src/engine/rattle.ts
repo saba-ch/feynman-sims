@@ -2,6 +2,14 @@ import type { Body } from "./body";
 import type { AccelerationFn, Integrator } from "./integrator";
 import type { Vec3 } from "./vec3";
 
+/**
+ * Fixing one bond of a water molecule undoes part of the fix of the other
+ * two, so each fix is pushed a bit past "just right" (by 30%). That settles
+ * the three bonds of a triangle in about half as many rounds. (This trick is
+ * called over-relaxation.)
+ */
+const OVERSHOOT = 1.3;
+
 /** Keep bodies a and b exactly `length` apart: a stiff bond treated as a rigid rod. */
 export interface Constraint {
   a: number;
@@ -72,7 +80,7 @@ export class RattleVerlet implements Integrator {
         // The old bond direction, from before the drift.
         const ox = old[A] - old[B], oy = old[A + 1] - old[B + 1], oz = old[A + 2] - old[B + 2];
         const ia = inv[c.a], ib = inv[c.b];
-        const g = diff / (2 * (sx * ox + sy * oy + sz * oz) * (ia + ib));
+        const g = (OVERSHOOT * diff) / (2 * (sx * ox + sy * oy + sz * oz) * (ia + ib));
         x[A] += g * ia * ox; x[A + 1] += g * ia * oy; x[A + 2] += g * ia * oz;
         x[B] -= g * ib * ox; x[B + 1] -= g * ib * oy; x[B + 2] -= g * ib * oz;
         // Moving them means they also moved that much faster during the step.
@@ -124,7 +132,7 @@ export function removeBondVelocities(bodies: Body[], cons: readonly Constraint[]
       if (Math.abs(rv) < tolerance * c.length) continue;
       done = false;
       const ia = inv[c.a], ib = inv[c.b];
-      const k = rv / ((rx * rx + ry * ry + rz * rz) * (ia + ib));
+      const k = (OVERSHOOT * rv) / ((rx * rx + ry * ry + rz * rz) * (ia + ib));
       v[A] -= k * ia * rx; v[A + 1] -= k * ia * ry; v[A + 2] -= k * ia * rz;
       v[B] += k * ib * rx; v[B + 1] += k * ib * ry; v[B + 2] += k * ib * rz;
     }

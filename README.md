@@ -82,6 +82,7 @@ src/
     03-evaporation/    ch. 1, 1-3 (fig. 1-5): water molecules leaving and returning; blowing cools it
     04-water-drop/     ch. 1, 1-2 (figs. 1-1, 1-2): a drop of real water molecules, heated into steam
     05-piston/         ch. 1, 1-2 (fig. 1-3): real air under a piston; pressure, squeezing heats it
+    06-ice/            ch. 1, 1-2 (fig. 1-4): ice, 240 real water molecules; melts from the surface
 ```
 
 The engine only grows when a chapter needs a new piece, so you never read code ahead of the physics

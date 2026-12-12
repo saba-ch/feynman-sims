@@ -250,6 +250,7 @@ export class MolecularSystem {
 
   /** Rebuilds molOf and the bond list after molecules are added or removed. */
   private reindex(): void {
+    this.forgetList();
     this.molOf = new Int32Array(this.bodies.length);
     this.constraints = [];
     this.molecules.forEach((m, mi) => {
@@ -382,30 +383,54 @@ export class MolecularSystem {
     return f;
   }
 
-  /**
-   * Visits every pair of atoms closer than the cutoff (same cell-grid idea as
-   * neighbours.ts, written out flat here because this loop runs about 100,000
-   * times per step and is where nearly all the time goes). Adds each pair's
-   * force into `f` and returns the total pair energy.
-   */
-  private pairLoop(f: Float64Array | null): number {
-    const t = (this.tables ??= this.pairTables());
-    const bodies = this.bodies, n = bodies.length, molOf = this.molOf;
-    const rc = this.cutoff, rc2 = rc * rc, invRc = 1 / rc, invRc3 = invRc * invRc * invRc;
-    const px = new Float64Array(n), py = new Float64Array(n), pz = new Float64Array(n);
-    const kind = new Int32Array(n), row = new Int32Array(n);
+  // -------------------------------------------------------------------------
+  // Who is near whom: a neighbour list.
+  //
+  // Checking every atom against every atom in the 27 cells around it wastes
+  // most of the work: the cells hold about 10 times more atoms than the
+  // cutoff sphere does. So every now and then we write down every pair closer
+  // than the cutoff plus a "skin" (an extra 0.2 nm), and then for the next
+  // steps only look at those pairs. That stays right until some atom has moved
+  // more than half the skin since the list was made (two atoms that each moved
+  // that far toward each other could have crossed into the cutoff), and then
+  // we make a new list. The fastest atoms (spinning hydrogens) move about
+  // 0.005 nm per step, so a list lasts 10 to 20 steps.
+  // -------------------------------------------------------------------------
+
+  private static SKIN = 0.2;
+  private list: Int32Array = new Int32Array(0); // pairs i, j, i, j, ...
+  private listLength = 0;
+  private listAt: Float64Array | null = null; // positions when the list was made
+  /** How many times a new neighbour list was made (for curiosity and tests). */
+  listBuilds = 0;
+
+  /** Forget the neighbour list (after atoms are added, removed or moved by hand). */
+  private forgetList(): void {
+    this.listAt = null;
+  }
+
+  private listIsStale(px: Float64Array, py: Float64Array, pz: Float64Array): boolean {
+    const at = this.listAt, n = px.length;
+    if (!at || at.length !== 3 * n) return true;
+    const [Lx, , Lz] = this.size, wraps = this.periodicSides;
+    const limit = (MolecularSystem.SKIN / 2) ** 2;
     for (let i = 0; i < n; i++) {
-      const p = bodies[i].position;
-      px[i] = p.x; py[i] = p.y; pz[i] = p.z;
-      kind[i] = bodies[i].kind;
-      row[i] = bodies[i].kind * t.n;
+      let dx = px[i] - at[3 * i], dy = py[i] - at[3 * i + 1], dz = pz[i] - at[3 * i + 2];
+      if (wraps) { dx -= Lx * Math.round(dx / Lx); dz -= Lz * Math.round(dz / Lz); } // a molecule moved across by wrap() hasn't really moved
+      if (dx * dx + dy * dy + dz * dz > limit) return true;
     }
-    // Drop atoms into cells at least `rc` wide.
+    return false;
+  }
+
+  /** Writes down every pair of atoms in different molecules closer than cutoff + skin (same cell-grid idea as neighbours.ts). */
+  private buildList(px: Float64Array, py: Float64Array, pz: Float64Array): void {
+    const n = px.length, molOf = this.molOf;
+    const reach = this.cutoff + MolecularSystem.SKIN, reach2 = reach * reach;
     const [Lx, Ly, Lz] = this.size;
     const wraps = this.periodicSides;
-    // A wrapping side needs at least 3 cells across (see neighbours.ts).
-    const across = (L: number) => { const c = Math.max(1, Math.floor(L / rc)); return wraps && c < 3 ? 1 : c; };
-    const nx = across(Lx), ny = Math.max(1, Math.floor(Ly / rc)), nz = across(Lz);
+    // Drop atoms into cells at least `reach` wide. A wrapping side needs at least 3 cells across (see neighbours.ts).
+    const across = (L: number) => { const c = Math.max(1, Math.floor(L / reach)); return wraps && c < 3 ? 1 : c; };
+    const nx = across(Lx), ny = Math.max(1, Math.floor(Ly / reach)), nz = across(Lz);
     const head = new Int32Array(nx * ny * nz).fill(-1), next = new Int32Array(n);
     for (let i = 0; i < n; i++) {
       const cx = Math.min(nx - 1, Math.max(0, Math.floor((px[i] / Lx) * nx)));
@@ -415,8 +440,8 @@ export class MolecularSystem {
       next[i] = head[c];
       head[c] = i;
     }
-    const { qq: QQ, A: AA, B: BB, fShift, eShift } = t;
-    let energy = 0;
+    let list = this.list.length >= 2 * n * 40 ? this.list : new Int32Array(2 * n * 80);
+    let m = 0;
     // For each cell, pair it with itself and with the 13 neighbours "after" it,
     // so each pair of cells (and so each pair of atoms) is visited once.
     for (let cx = 0; cx < nx; cx++)
@@ -431,38 +456,82 @@ export class MolecularSystem {
             if (x2 < 0 || x2 >= nx || y2 < 0 || y2 >= ny || z2 < 0 || z2 >= nz) continue;
             const c2 = (x2 * ny + y2) * nz + z2;
             for (let i = head[c]; i !== -1; i = next[i]) {
-              const xi = px[i], yi = py[i], zi = pz[i], ki = row[i], mi = molOf[i];
-              let fx = 0, fy = 0, fz = 0;
+              const xi = px[i], yi = py[i], zi = pz[i], mi = molOf[i];
               for (let j = s === 0 ? next[i] : head[c2]; j !== -1; j = next[j]) {
                 if (molOf[j] === mi) continue; // atoms of one molecule don't act on each other
                 let dx = px[j] - xi, dy = py[j] - yi, dz = pz[j] - zi;
                 if (wraps) { dx -= Lx * Math.round(dx / Lx); dz -= Lz * Math.round(dz / Lz); } // the short way round
-                const r2 = dx * dx + dy * dy + dz * dz;
-                if (r2 >= rc2) continue;
-                const k = ki + kind[j];
-                const inv2 = 1 / r2, inv = Math.sqrt(inv2);
-                let mag = 0; // size of the force, positive = pushing apart
-                const qq = QQ[k];
-                if (qq !== 0) {
-                  mag += qq * (inv2 - r2 * inv * invRc3);
-                  if (!f) energy += qq * (inv + 0.5 * r2 * invRc3 - 1.5 * invRc);
-                }
-                const A = AA[k];
-                if (A !== 0) {
-                  const inv6 = inv2 * inv2 * inv2;
-                  mag += (12 * A * inv6 * inv6 - 6 * BB[k] * inv6) * inv - fShift[k];
-                  if (!f) energy += A * inv6 * inv6 - BB[k] * inv6 - eShift[k] + (r2 * inv - rc) * fShift[k];
-                }
-                if (f) {
-                  const sc = mag * inv;
-                  fx -= sc * dx; fy -= sc * dy; fz -= sc * dz;
-                  f[3 * j] += sc * dx; f[3 * j + 1] += sc * dy; f[3 * j + 2] += sc * dz;
-                }
+                if (dx * dx + dy * dy + dz * dz >= reach2) continue;
+                if (m + 2 > list.length) { const bigger = new Int32Array(list.length * 2); bigger.set(list); list = bigger; }
+                list[m++] = i;
+                list[m++] = j;
               }
-              if (f) { f[3 * i] += fx; f[3 * i + 1] += fy; f[3 * i + 2] += fz; }
             }
           }
         }
+    this.list = list;
+    this.listLength = m;
+    const at = new Float64Array(3 * n);
+    for (let i = 0; i < n; i++) { at[3 * i] = px[i]; at[3 * i + 1] = py[i]; at[3 * i + 2] = pz[i]; }
+    this.listAt = at;
+    this.listBuilds++;
+  }
+
+  /**
+   * Goes through every pair of atoms closer than the cutoff (using the
+   * neighbour list above; this loop is where nearly all the time goes). Adds
+   * each pair's force into `f` and returns the total pair energy.
+   */
+  private pairLoop(f: Float64Array | null): number {
+    const t = (this.tables ??= this.pairTables());
+    const bodies = this.bodies, n = bodies.length;
+    const rc = this.cutoff, rc2 = rc * rc, invRc = 1 / rc, invRc3 = invRc * invRc * invRc;
+    const px = new Float64Array(n), py = new Float64Array(n), pz = new Float64Array(n);
+    const fx = new Float64Array(n), fy = new Float64Array(n), fz = new Float64Array(n);
+    const row = new Int32Array(n), kind = new Int32Array(n);
+    for (let i = 0; i < n; i++) {
+      const p = bodies[i].position;
+      px[i] = p.x; py[i] = p.y; pz[i] = p.z;
+      kind[i] = bodies[i].kind;
+      row[i] = bodies[i].kind * t.n;
+    }
+    if (this.listIsStale(px, py, pz)) this.buildList(px, py, pz);
+    const [Lx, , Lz] = this.size;
+    // The short way round a wrapping side: every pair in the list is closer than
+    // half the box, so one shift by the box's width is always enough.
+    const hx = this.periodicSides ? Lx / 2 : Infinity, hz = this.periodicSides ? Lz / 2 : Infinity;
+    const { qq: QQ, A: AA, B: BB, fShift, eShift } = t;
+    const list = this.list, m = this.listLength;
+    let energy = 0;
+    for (let p = 0; p < m; p += 2) {
+      const i = list[p], j = list[p + 1];
+      let dx = px[j] - px[i];
+      const dy = py[j] - py[i];
+      let dz = pz[j] - pz[i];
+      if (dx > hx) dx -= Lx; else if (dx < -hx) dx += Lx;
+      if (dz > hz) dz -= Lz; else if (dz < -hz) dz += Lz;
+      const r2 = dx * dx + dy * dy + dz * dz;
+      if (r2 >= rc2) continue;
+      const k = row[i] + kind[j];
+      const inv2 = 1 / r2, inv = Math.sqrt(inv2);
+      let mag = 0; // size of the force, positive = pushing apart
+      const qq = QQ[k];
+      if (qq !== 0) {
+        mag += qq * (inv2 - r2 * inv * invRc3);
+        energy += qq * (inv + 0.5 * r2 * invRc3 - 1.5 * invRc);
+      }
+      const A = AA[k];
+      if (A !== 0) {
+        const inv6 = inv2 * inv2 * inv2;
+        mag += (12 * A * inv6 * inv6 - 6 * BB[k] * inv6) * inv - fShift[k];
+        energy += A * inv6 * inv6 - BB[k] * inv6 - eShift[k] + (r2 * inv - rc) * fShift[k];
+      }
+      const sc = mag * inv;
+      const ex = sc * dx, ey = sc * dy, ez = sc * dz;
+      fx[i] -= ex; fy[i] -= ey; fz[i] -= ez;
+      fx[j] += ex; fy[j] += ey; fz[j] += ez;
+    }
+    if (f) for (let i = 0; i < n; i++) { f[3 * i] += fx[i]; f[3 * i + 1] += fy[i]; f[3 * i + 2] += fz[i]; }
     return energy;
   }
 

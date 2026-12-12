@@ -29,3 +29,4 @@ export {
 } from "./molecules";
 export { forEachClosePairIn } from "./neighbours";
 export { EvaporationCounter, findClusters } from "./evaporation";
+export { ICE_A, ICE_C, iceCrystal, iceLikeness, type IceWater } from "./ice";
