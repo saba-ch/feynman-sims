@@ -6,7 +6,18 @@ export type { AccelerationFn, Integrator } from "./integrator";
 export { World } from "./world";
 // Added for chapter 1:
 export { Random } from "./random";
-export { euler } from "./integrators";
+export { euler, VelocityVerlet } from "./integrators";
 export { bounceInBox, type WallHits } from "./box";
 export { kineticEnergy } from "./energy";
 export { Probe } from "./probe";
+// Added for chapter 1, part 2 (atoms that stick):
+export { forEachClosePair } from "./neighbours";
+export {
+  type LennardJones,
+  ljPairEnergy,
+  ljPairForce,
+  lennardJonesForces,
+  lennardJonesEnergy,
+  averageNeighbours,
+} from "./lennardJones";
+export { temperatureOf, applyThermostat } from "./thermostat";

@@ -48,7 +48,14 @@ export class Graph {
               ? { range: (_u, _min, max) => [0, max > 0 ? max * 1.25 : 1] }
               : { auto: true },
         },
-        axes: [{ ...axis, label: opts.xLabel }, { ...axis, size: 50 }],
+        // `space` is the minimum pixels between y labels; small so short charts still get a few.
+        axes: [{ ...axis, label: opts.xLabel, size: opts.xLabel ? 50 : 30 }, {
+          ...axis,
+          space: 18,
+          // Grow with the longest label (about 7 px per character) so big numbers aren't cut off.
+          size: (_u: uPlot, values: string[] | null) =>
+            Math.max(50, 16 + 7 * Math.max(0, ...(values ?? []).map((v) => String(v ?? "").length))),
+        }],
         series: [{}, ...series.map((s) => ({ label: s.label, stroke: s.color, width: 1.5, dash: s.dash }))],
       },
       probe.columns as uPlot.AlignedData,

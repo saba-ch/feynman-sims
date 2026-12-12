@@ -5,8 +5,8 @@
  * Plain data, no drawing: render/graph.ts turns a probe into a chart.
  */
 export class Probe {
-  /** columns[0] is time, the rest are one array per named series. */
-  readonly columns: number[][];
+  /** columns[0] is time, the rest are one array per named series (null = no value, a gap in the line). */
+  readonly columns: (number | null)[][];
 
   constructor(
     public readonly names: string[],
@@ -15,7 +15,7 @@ export class Probe {
     this.columns = [[], ...names.map(() => [])];
   }
 
-  push(t: number, ...values: number[]): void {
+  push(t: number, ...values: (number | null)[]): void {
     this.columns[0].push(t);
     values.forEach((v, i) => this.columns[i + 1].push(v));
     if (this.columns[0].length > this.capacity) {

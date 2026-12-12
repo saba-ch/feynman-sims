@@ -114,12 +114,17 @@ for (const page of pages) {
     if (page.isSim) {
       // Resize the window and check the canvas follows it.
       await tab.setViewportSize({ width: 900, height: 700 });
-      await tab.waitForTimeout(300);
-      const r = await tab.evaluate(() => {
-        const c = document.querySelector("#sim canvas");
-        const b = c?.getBoundingClientRect();
-        return b && { w: b.width, h: b.height, pw: c.width, dpr: devicePixelRatio };
-      });
+      // Software rendering is slow on busy pages, so give the resize up to 3 s to land.
+      let r;
+      for (let tries = 0; tries < 15; tries++) {
+        await tab.waitForTimeout(200);
+        r = await tab.evaluate(() => {
+          const c = document.querySelector("#sim canvas");
+          const b = c?.getBoundingClientRect();
+          return b && { w: b.width, h: b.height, pw: c.width, dpr: devicePixelRatio };
+        });
+        if (r && Math.abs(r.pw - 900 * r.dpr) <= 2) break;
+      }
       if (r && (Math.abs(r.w - 900) > 2 || Math.abs(r.h - 700) > 2 || Math.abs(r.pw - 900 * r.dpr) > 2)) {
         problems.push(`after resizing to 900x700 the canvas is ${r.w}x${r.h} (buffer width ${r.pw})`);
       }

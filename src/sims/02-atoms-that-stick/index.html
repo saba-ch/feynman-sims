@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>02 · Atoms that stick</title>
+    <meta name="description" content="Interactive 3D simulation for Feynman Lectures Vol. I chapter 1: a few hundred atoms that attract each other at a distance and repel up close, inside a wireframe box. Cool them and they lock into a solid crystal, warm them and the cluster melts into a liquid drop, heat them more and atoms evaporate into a gas. Controls set the temperature, the number of atoms, whether atoms interact and which integrator steps time; live graphs show energy and temperature." />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="sim" class="sim"></div>
+    <div class="panel">
+      <h1>02 · Atoms that stick</h1>
+      <p class="chapter">Feynman Vol. I, ch. 1, section 1-2: matter is made of atoms (water, ice, steam)</p>
+      <p>
+        Part 1 had atoms that ignore each other. Real atoms, Feynman says, "attract each other
+        when they are some distance apart, but repel upon being squeezed into one another."
+        That one rule is enough to make solids, liquids and gases.
+      </p>
+      <p>
+        This starts as a cold crystal. The box sits in a "room" whose temperature you set: the
+        atoms slowly take on that temperature.
+      </p>
+      <h2>Try</h2>
+      <div id="controls"></div>
+      <p id="readout" class="readout"></p>
+      <h2>Notice</h2>
+      <p class="notice">
+        Warm it slowly. Around 0.4 the crystal loosens into a wobbly drop: a liquid. The atoms
+        still stick, but they slide past each other. Keep going and fast atoms near the surface
+        break free one by one: that's evaporation. Cool it again and the gas condenses back into
+        drops.
+      </p>
+      <details>
+        <summary>Why the integrator matters here</summary>
+        <p>
+          In part 1 nothing pushed the atoms between bounces, so the simple Euler step was exact.
+          Now forces change every instant. Turn the room off, pick Euler, and watch the total
+          energy in the graph climb by itself until the crystal blows apart. Velocity Verlet keeps
+          it flat. See <code>src/engine/integrators.ts</code>.
+        </p>
+      </details>
+      <p>Drag to orbit, scroll to zoom.</p>
+      <p><a href="../../../">All sims</a></p>
+    </div>
+    <div id="graphs" class="graphs"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

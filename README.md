@@ -60,18 +60,22 @@ src/
     vec3.ts         3D vectors
     body.ts         a point mass (mass, position, velocity)
     integrator.ts   the interface for stepping bodies forward in time
-    integrators.ts  Euler's method (ch. 1); better ones come in ch. 9
+    integrators.ts  Euler's method (ch. 1) and velocity Verlet (ch. 1, part 2)
     world.ts        holds the bodies and the clock, steps with a fixed dt
     random.ts       seeded random numbers and random 3D directions (ch. 1)
     box.ts          bouncing off the walls of a box, and the push on the walls (ch. 1)
     energy.ts       kinetic energy (ch. 1)
     probe.ts        records numbers over time for graphs
-    engine.test.ts  tests: `npm test`
+    neighbours.ts   finds close pairs fast with a grid of cells (ch. 1, part 2)
+    lennardJones.ts the force between two atoms: attract far, repel close (ch. 1, part 2)
+    thermostat.ts   temperature, and gently heating or cooling toward a target (ch. 1, part 2)
+    *.test.ts       tests: `npm test`
   render/     Three.js helpers: scene, camera, orbit controls, spheres, uPlot graphs
   ui.ts       sliders, buttons and dropdowns for the side panel
   sims/
     00-hello-3d/       the starter scene
     01-atoms-in-box/   ch. 1: a gas of atoms in a box, temperature and pressure
+    02-atoms-that-stick/  ch. 1, part 2: solid, liquid and gas from one force rule
 ```
 
 The engine only grows when a chapter needs a new piece, so you never read code ahead of the physics
