@@ -144,6 +144,20 @@ export class MolecularSystem {
    */
   periodicSides = false;
 
+  /**
+   * Multiplies every charge's effect: 1 is real water, 0 switches off the
+   * electric pull between molecules (and so the hydrogen bonds), leaving only
+   * the Lennard-Jones push and pull.
+   */
+  get chargeScale(): number {
+    return this._chargeScale;
+  }
+  set chargeScale(v: number) {
+    this._chargeScale = v;
+    this.tables = null; // rebuild the pair tables with the new charges
+  }
+  private _chargeScale = 1;
+
   constructor(
     public size: [number, number, number],
     /** Atoms farther apart than this (nm) are ignored. */
@@ -348,7 +362,7 @@ export class MolecularSystem {
     for (let i = 0; i < n; i++)
       for (let j = 0; j < n; j++) {
         const t = i * n + j, ki = ATOM_KINDS[i], kj = ATOM_KINDS[j];
-        qq[t] = COULOMB * ki.charge * kj.charge;
+        qq[t] = this._chargeScale * COULOMB * ki.charge * kj.charge;
         const sigma = (ki.sigma + kj.sigma) / 2, eps = Math.sqrt(ki.epsilon * kj.epsilon);
         A[t] = 4 * eps * sigma ** 12;
         B[t] = 4 * eps * sigma ** 6;

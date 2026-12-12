@@ -28,4 +28,4 @@ export {
   type AtomKind, type Recipe, type Molecule, type Rotation, type Snapshot,
 } from "./molecules";
 export { forEachClosePairIn } from "./neighbours";
-export { EvaporationCounter } from "./evaporation";
+export { EvaporationCounter, findClusters } from "./evaporation";

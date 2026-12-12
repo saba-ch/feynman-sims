@@ -2,7 +2,7 @@
 // rigid bonds, wrapping sides and the evaporation counter. `npm test`.
 import { describe, expect, test } from "vitest";
 import {
-  EvaporationCounter, MolecularSystem, N2, O2, type Molecule, Random, RattleVerlet, Vec3, WATER, World, forEachClosePairIn, randomRotation,
+  EvaporationCounter, MolecularSystem, findClusters, N2, O2, type Molecule, Random, RattleVerlet, Vec3, WATER, World, forEachClosePairIn, randomRotation,
 } from "./index";
 
 /** A small loose box of water with a few air molecules, like the evaporation sim but smaller. */
@@ -115,5 +115,35 @@ describe("evaporation counter", () => {
     s = counter.update();
     expect(counter.returned).toBe(1);
     expect(s.inAir.length).toBe(0);
+  });
+});
+
+describe("drop and steam (section 1-2)", () => {
+  test("findClusters puts touching waters together and a far one on its own", () => {
+    const sys = new MolecularSystem([5, 5, 5], 0.8);
+    sys.add(WATER, new Vec3(2, 2, 2));
+    sys.add(WATER, new Vec3(2.3, 2, 2)); // O-O 0.3 nm: touching
+    sys.add(WATER, new Vec3(2.6, 2, 2)); // touches the second one, so the same cluster
+    sys.add(WATER, new Vec3(4, 4, 4)); // far away: steam
+    const { size, id } = findClusters(sys);
+    expect(id[0]).toBe(id[1]);
+    expect(id[1]).toBe(id[2]);
+    expect(id[3]).not.toBe(id[0]);
+    expect(size[id[0]]).toBe(3);
+    expect(size[id[3]]).toBe(1);
+  });
+
+  test("turning the charges off removes the electric pull between waters", () => {
+    const sys = new MolecularSystem([5, 5, 5], 0.8);
+    sys.glassStickiness = 0;
+    sys.add(WATER, new Vec3(2, 2.5, 2.5));
+    sys.add(WATER, new Vec3(2.3, 2.5, 2.5));
+    const withPull = sys.potentialEnergy();
+    sys.chargeScale = 0;
+    const withoutPull = sys.potentialEnergy();
+    // Only the small Lennard-Jones part is left, so the energy changes a lot.
+    expect(Math.abs(withPull - withoutPull)).toBeGreaterThan(1);
+    sys.chargeScale = 1;
+    expect(sys.potentialEnergy()).toBeCloseTo(withPull, 6);
   });
 });

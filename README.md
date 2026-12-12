@@ -80,6 +80,7 @@ src/
     01-atoms-in-box/   ch. 1: a gas of atoms in a box, temperature and pressure
     02-atoms-that-stick/  ch. 1, part 2: solid, liquid and gas from one force rule
     03-evaporation/    ch. 1, 1-3 (fig. 1-5): water molecules leaving and returning; blowing cools it
+    04-water-drop/     ch. 1, 1-2 (figs. 1-1, 1-2): a drop of real water molecules, heated into steam
 ```
 
 The engine only grows when a chapter needs a new piece, so you never read code ahead of the physics

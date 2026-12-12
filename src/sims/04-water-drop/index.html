@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>04 · A drop of water, and steam</title>
+    <meta name="description" content="Interactive 3D simulation of Feynman Lectures Vol. I chapter 1, figures 1-1 and 1-2: a drop of water about 2.3 nm across, made of 200 real water molecules, magnified about a billion times. The molecules jiggle but stick together. Heat it and molecules break away as steam until the drop is gone; cool it and the steam condenses back into droplets. Switch off the electric pull between molecules and the drop flies apart even at room temperature. Graphs show temperature in kelvin and how many molecules are in the drop, in small droplets or on their own." />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="sim" class="sim"></div>
+    <div class="panel">
+      <h1>04 · A drop of water, and steam</h1>
+      <p class="chapter">Feynman Vol. I, ch. 1, section 1-2, figures 1-1 and 1-2</p>
+      <p>
+        Feynman starts with a drop of water magnified about a billion times, so you can see its
+        molecules: each one an <span style="color:#ff6b6b">oxygen</span> with two
+        <span style="color:#f0f0f0">hydrogens</span>. This drop is 200 real water molecules, about
+        2.3 nm across, in a closed box 5 nm wide.
+      </p>
+      <p>
+        The molecules never stop jiggling: that jiggling is what we call heat. They stay together
+        because they pull on each other, and they don't squash into each other because up close
+        they push apart.
+      </p>
+      <h2>Try</h2>
+      <div id="controls"></div>
+      <p id="readout" class="readout"></p>
+      <h2>Notice</h2>
+      <p class="notice">
+        Heat it. The jiggling gets wilder, the drop swells a little, then molecules start breaking
+        away (shown in <span style="color:#f0b429">yellow</span>): that's steam. Keep heating and the
+        whole drop turns to steam. Cool it again: molecules meet, stick into little droplets, and the
+        droplets join into a drop. Now untick the electric pull: with nothing holding them, the
+        molecules fly apart even at room temperature.
+      </p>
+      <details>
+        <summary>What is real here, and what is simplified</summary>
+        <ul>
+          <li>Real sizes and units: nanometres (nm), picoseconds (ps, a trillionth of a second), kelvin (K, where 273 K is 0 °C).</li>
+          <li>Water is the SPC/E model: three charged points in water's real shape, held rigid. The pull between the slightly positive hydrogens of one molecule and the negative oxygen of the next (a hydrogen bond) comes from those charges. Real hydrogen bonds also have quantum effects this leaves out.</li>
+          <li>Heating and cooling: every step, all the molecules' speeds are nudged a little toward the heater's temperature. Really the heat would come in from the walls.</li>
+          <li>In a closed box the steam can't escape and pushes back, so the drop only turns completely to steam at about 600 K. Water in an open pan boils at 373 K (100 °C).</li>
+          <li>The box is closed, so steam that is cooled has nowhere to go but back into droplets.</li>
+        </ul>
+      </details>
+      <p>Drag to orbit, scroll to zoom.</p>
+      <p><a href="../../../">All sims</a></p>
+    </div>
+    <div id="graphs" class="graphs"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
