@@ -39,9 +39,15 @@ export interface AtomKind {
   charge: number;
   sigma: number;
   epsilon: number;
+  /**
+   * Atoms of a fixed kind don't move: they are a solid held in place (like
+   * the carbon of a lump of coal). They push and pull on everything else, but
+   * not on each other, which saves a lot of work.
+   */
+  fixed?: boolean;
 }
 
-export const KIND = { waterO: 0, waterH: 1, nitrogen: 2, oxygen: 3, sodium: 4, chloride: 5 } as const;
+export const KIND = { waterO: 0, waterH: 1, nitrogen: 2, oxygen: 3, sodium: 4, chloride: 5, coal: 6, carbonInCO: 7 } as const;
 
 export const ATOM_KINDS: readonly AtomKind[] = [
   { name: "oxygen (in water)", mass: 15.9994, charge: -0.8476, sigma: 0.3166, epsilon: 0.65 },
@@ -54,6 +60,10 @@ export const ATOM_KINDS: readonly AtomKind[] = [
   // sodium small; gaining one makes chlorine big.
   { name: "sodium ion (Na+)", mass: 22.99, charge: 1, sigma: 0.2159538, epsilon: 1.475465 },
   { name: "chloride ion (Cl-)", mass: 35.453, charge: -1, sigma: 0.4830453, epsilon: 0.0534924 },
+  // Carbon in a solid lump (graphite's usual size and stickiness, Steele 1973), held in place.
+  { name: "carbon (in coal)", mass: 12.011, charge: 0, sigma: 0.34, epsilon: 0.233, fixed: true },
+  // Carbon monoxide is two uncharged balls like N2 and O2; its oxygen is the same as O2's.
+  { name: "carbon (in CO)", mass: 12.011, charge: 0, sigma: 0.33, epsilon: 0.33 },
 ];
 
 /** A molecule's recipe: its atoms in place around (0, 0, 0), and which pairs are bonded. */
@@ -90,11 +100,21 @@ export const O2: Recipe = {
   bonds: [[0, 1]],
 };
 
+/** Carbon monoxide: a carbon and an oxygen 0.113 nm apart. */
+export const CO: Recipe = {
+  name: "CO",
+  atoms: [{ kind: KIND.carbonInCO, at: [-0.0645, 0, 0] }, { kind: KIND.oxygen, at: [0.0483, 0, 0] }],
+  bonds: [[0, 1]],
+};
+
+/** One carbon atom of a solid, held in place. */
+export const COAL: Recipe = { name: "C", atoms: [{ kind: KIND.coal, at: [0, 0, 0] }], bonds: [] };
+
 /** Single ions: one atom each, nothing to hold rigid. */
 export const NA: Recipe = { name: "Na+", atoms: [{ kind: KIND.sodium, at: [0, 0, 0] }], bonds: [] };
 export const CL: Recipe = { name: "Cl-", atoms: [{ kind: KIND.chloride, at: [0, 0, 0] }], bonds: [] };
 
-const RECIPES: Record<string, Recipe> = { H2O: WATER, N2, O2, "Na+": NA, "Cl-": CL };
+const RECIPES: Record<string, Recipe> = { H2O: WATER, N2, O2, "Na+": NA, "Cl-": CL, CO, C: COAL };
 
 /**
  * A saved moment of a MolecularSystem: the box, and for each molecule its
@@ -134,6 +154,8 @@ export class MolecularSystem {
   constraints: Constraint[] = [];
   /** molOf[atom] = which molecule the atom is in. Atoms in the same molecule don't push or pull each other. */
   molOf = new Int32Array(0);
+  /** Atoms of fixed kinds (see AtomKind.fixed). */
+  fixed: number[] = [];
 
   private nextId = 0;
 
@@ -263,8 +285,15 @@ export class MolecularSystem {
     this.forgetList();
     this.molOf = new Int32Array(this.bodies.length);
     this.constraints = [];
+    this.fixed = [];
     this.molecules.forEach((m, mi) => {
-      for (let k = 0; k < m.recipe.atoms.length; k++) this.molOf[m.first + k] = mi;
+      for (let k = 0; k < m.recipe.atoms.length; k++) {
+        // All fixed atoms get the same "molecule" number, -1, so (like atoms
+        // of one molecule) they skip each other in the force loop.
+        const isFixed = ATOM_KINDS[m.recipe.atoms[k].kind].fixed === true;
+        this.molOf[m.first + k] = isFixed ? -1 : mi;
+        if (isFixed) this.fixed.push(m.first + k);
+      }
       for (const [a, b] of m.recipe.bonds) {
         const pa = m.recipe.atoms[a].at, pb = m.recipe.atoms[b].at;
         this.constraints.push({ a: m.first + a, b: m.first + b, length: Math.hypot(pa[0] - pb[0], pa[1] - pb[1], pa[2] - pb[2]) });
@@ -390,6 +419,7 @@ export class MolecularSystem {
     const f = new Float64Array(3 * this.bodies.length);
     this.pairLoop(f);
     if (withWalls) this.wallForces(f);
+    for (const i of this.fixed) f[3 * i] = f[3 * i + 1] = f[3 * i + 2] = 0; // held in place
     return f;
   }
 

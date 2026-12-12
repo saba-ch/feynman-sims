@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>08 · Carbon burning in oxygen</title>
+    <meta name="description" content="Interactive 3D simulation of Feynman Lectures Vol. I chapter 1, figure 1-8: a piece of coal (carbon in graphite's layers) under oxygen. Cold, the oxygen bounces off. Strike a match and oxygen molecules that hit hard enough grab two carbon atoms and fly off as carbon monoxide, carrying the released energy. That heats the gas, so more oxygen hits hard enough: a fire that keeps itself going until the oxygen runs out." />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="sim" class="sim"></div>
+    <div class="panel">
+      <h1>08 · Carbon burning in oxygen</h1>
+      <p class="chapter">Feynman Vol. I, ch. 1, section 1-4, figure 1-8</p>
+      <p>
+        At the bottom is a piece of <span style="color:#8b949e">coal</span>: carbon atoms in flat
+        honeycomb layers (graphite), held in place. Above it is
+        <span style="color:#ff6b6b">oxygen</span> gas, O₂. Feynman's point: atoms that stick to each
+        other more tightly than they stick to their old partners can swap partners, and the energy
+        they give up comes out as speed, which is heat.
+      </p>
+      <p>
+        Here an oxygen molecule that hits the coal hard enough breaks apart, each oxygen grabs a
+        carbon, and two molecules of carbon monoxide (CO, <span style="color:#9aa4b2">grey</span> and
+        <span style="color:#ff6b6b">red</span>) fly off fast.
+      </p>
+      <h2>Try</h2>
+      <div id="controls"></div>
+      <p id="readout" class="readout"></p>
+      <h2>Notice</h2>
+      <p class="notice">
+        At room temperature nothing happens: the oxygen bounces off, as with a lump of coal sitting in
+        air. Strike the match and the gas is hot for 2 picoseconds. A few oxygen molecules now hit hard
+        enough to react, and the new CO comes out very fast. Those fast molecules bump into the rest
+        of the gas and heat it, so even after the match is out, more oxygen hits hard enough. The fire
+        keeps itself going and the temperature climbs to thousands of kelvin. When the oxygen is used
+        up, the walls carry the heat away and it cools down. Add more oxygen to a cold box and nothing
+        happens until you strike the match again.
+      </p>
+      <details>
+        <summary>What is real here, and what is simplified</summary>
+        <ul>
+          <li>Real sizes and units: carbons sit 0.142 nm apart in layers 0.335 nm apart, as in graphite. Time in picoseconds (ps), temperature in kelvin (K, 273 K is 0 °C).</li>
+          <li>The chemistry is a rule, not worked out from the atoms. Breaking bonds and making new ones needs quantum mechanics, which comes much later in the book. The rule: an O₂ hitting the coal head-on, with enough speed, next to two free surface carbons, becomes two CO.</li>
+          <li>The energy given out is the real one for carbon plus oxygen making carbon monoxide: about 221 kJ per mole of O₂. It goes into the two CO molecules' speed.</li>
+          <li>The energy needed to start the reaction is made lower than real coal's (20 kJ/mol here; real coal needs several times more, which is why you have to get it red hot). Otherwise you would wait a long time for anything to happen in a box this small.</li>
+          <li>The gas is pure oxygen, about 30 times denser than the oxygen in air, so there is something to burn in a 3 nm box. Burning in pure oxygen is why the gas gets so hot (a few thousand kelvin). The temperature shown is for the gas only; the coal is held still.</li>
+          <li>Hot coal also makes carbon dioxide (CO₂). Feynman's figure shows both; here we only make CO.</li>
+          <li>The box's sides wrap around, so the coal is really an endless flat surface. The top is a wall that bounces molecules back.</li>
+        </ul>
+      </details>
+      <p>Drag to orbit, scroll to zoom.</p>
+      <p><a href="../../../">All sims</a></p>
+    </div>
+    <div id="graphs" class="graphs"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
