@@ -41,13 +41,19 @@ export interface AtomKind {
   epsilon: number;
 }
 
-export const KIND = { waterO: 0, waterH: 1, nitrogen: 2, oxygen: 3 } as const;
+export const KIND = { waterO: 0, waterH: 1, nitrogen: 2, oxygen: 3, sodium: 4, chloride: 5 } as const;
 
 export const ATOM_KINDS: readonly AtomKind[] = [
   { name: "oxygen (in water)", mass: 15.9994, charge: -0.8476, sigma: 0.3166, epsilon: 0.65 },
   { name: "hydrogen (in water)", mass: 1.008, charge: 0.4238, sigma: 0, epsilon: 0 },
   { name: "nitrogen (in N2)", mass: 14.007, charge: 0, sigma: 0.331, epsilon: 0.31 },
   { name: "oxygen (in O2)", mass: 15.999, charge: 0, sigma: 0.302, epsilon: 0.407 },
+  // Salt's two ions, fitted to go with SPC/E water (Joung and Cheatham, 2008):
+  // a sodium atom that has given away one electron (charge +1), and a
+  // chlorine atom that has taken it (charge -1). Losing an electron makes
+  // sodium small; gaining one makes chlorine big.
+  { name: "sodium ion (Na+)", mass: 22.99, charge: 1, sigma: 0.2159538, epsilon: 1.475465 },
+  { name: "chloride ion (Cl-)", mass: 35.453, charge: -1, sigma: 0.4830453, epsilon: 0.0534924 },
 ];
 
 /** A molecule's recipe: its atoms in place around (0, 0, 0), and which pairs are bonded. */
@@ -84,7 +90,11 @@ export const O2: Recipe = {
   bonds: [[0, 1]],
 };
 
-const RECIPES: Record<string, Recipe> = { H2O: WATER, N2, O2 };
+/** Single ions: one atom each, nothing to hold rigid. */
+export const NA: Recipe = { name: "Na+", atoms: [{ kind: KIND.sodium, at: [0, 0, 0] }], bonds: [] };
+export const CL: Recipe = { name: "Cl-", atoms: [{ kind: KIND.chloride, at: [0, 0, 0] }], bonds: [] };
+
+const RECIPES: Record<string, Recipe> = { H2O: WATER, N2, O2, "Na+": NA, "Cl-": CL };
 
 /**
  * A saved moment of a MolecularSystem: the box, and for each molecule its

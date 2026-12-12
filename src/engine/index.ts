@@ -24,9 +24,10 @@ export { temperatureOf, applyThermostat } from "./thermostat";
 // Chapter 1 section 1-3: real molecules.
 export { RattleVerlet, removeBondVelocities, type Constraint } from "./rattle";
 export {
-  K_B, COULOMB, KIND, ATOM_KINDS, WATER, N2, O2, MolecularSystem, freedoms, randomRotation, rotate,
+  K_B, COULOMB, KIND, ATOM_KINDS, WATER, N2, O2, NA, CL, MolecularSystem, freedoms, randomRotation, rotate,
   type AtomKind, type Recipe, type Molecule, type Rotation, type Snapshot,
 } from "./molecules";
 export { forEachClosePairIn } from "./neighbours";
 export { EvaporationCounter, findClusters } from "./evaporation";
 export { ICE_A, ICE_C, iceCrystal, iceLikeness, type IceWater } from "./ice";
+export { SALT_SPACING, addSaltCrystal, saltPieces, watersTouchingIons } from "./salt";

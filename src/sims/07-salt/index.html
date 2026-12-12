@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>07 · Salt dissolving in water</title>
+    <meta name="description" content="Interactive 3D simulation of Feynman Lectures Vol. I chapter 1, figures 1-6 and 1-7: a small crystal of salt, sodium and chloride ions stacked like a 3D chessboard, in a box of 268 real water molecules. The water's charges pull the ions out one by one, and each freed ion is wrapped in water: oxygens facing the sodium, hydrogens facing the chloride. Graphs show temperature and how many ions have been pulled into the water." />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="sim" class="sim"></div>
+    <div class="panel">
+      <h1>07 · Salt dissolving in water</h1>
+      <p class="chapter">Feynman Vol. I, ch. 1, section 1-3, figures 1-6 and 1-7</p>
+      <p>
+        Salt is not made of molecules. Each sodium atom has handed one electron to a chlorine atom,
+        so we have small <span style="color:#b392f0">sodium ions (+)</span> and big
+        <span style="color:#7ee787">chloride ions (−)</span>, stacked like a 3D chessboard (figure 1-6).
+        Every ion's nearest neighbours are the other kind, and the + and − pull holds the crystal together.
+      </p>
+      <p>
+        Here a tiny crystal of 26 ions sits in 268 real water molecules. Only the water touching an ion
+        is drawn in full; the rest is shown as small dots, so you can see what the water does.
+      </p>
+      <h2>Try</h2>
+      <div id="controls"></div>
+      <p id="readout" class="readout"></p>
+      <h2>Notice</h2>
+      <p class="notice">
+        Water molecules crowd onto the crystal's corners and edges, where an ion has the fewest
+        neighbours holding it. Every so often the water tugs one out. A freed ion wears a coat of
+        water (figure 1-7): around a <span style="color:#b392f0">sodium</span> the water turns its
+        <span style="color:#ff6b6b">oxygen</span> (slightly −) inward; around a
+        <span style="color:#7ee787">chloride</span> it turns its <span style="color:#f0f0f0">hydrogens</span>
+        (slightly +) inward. Sometimes an ion drifts back and sticks again, just like water molecules
+        coming back to the surface in 03. Salt dissolves when more leave than come back.
+      </p>
+      <details>
+        <summary>What is real here, and what is simplified</summary>
+        <ul>
+          <li>Real sizes and units: the ions sit 0.282 nm apart, as in real salt. Time in picoseconds (ps), temperature in kelvin (K, 273 K is 0 °C).</li>
+          <li>It starts hot (420 K). At room temperature salt does dissolve too, but in this little box the first ion can take hundreds of picoseconds to break free: minutes of watching. Shaking the molecules harder makes them come out sooner, which is also why real salt dissolves faster in hot water.</li>
+          <li>Water this hot would boil in a pan. The box is closed, so the water has nowhere to go and stays liquid, like in a pressure cooker.</li>
+          <li>Water is the SPC/E model (as in 03 to 06); the ions are a standard model made to go with it (Joung and Cheatham, 2008). Each is a charged ball with a size.</li>
+          <li>A real grain of salt has about a billion billion ions. This crystal is only 3 ions on a side, so most of its ions are on the surface, and it comes apart much more easily than a big crystal would.</li>
+          <li>"In the water" means not touching the crystal: no opposite ion within 0.36 nm that leads back to it. A + and a − that meet in the water and stay together count as in the water.</li>
+        </ul>
+      </details>
+      <p>Drag to orbit, scroll to zoom.</p>
+      <p><a href="../../../">All sims</a></p>
+    </div>
+    <div id="graphs" class="graphs"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
