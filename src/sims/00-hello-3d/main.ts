@@ -1,5 +1,5 @@
 import { Vec3, World, createBody } from "../../engine";
-import { BodyMeshes, createStage } from "../../render";
+import { BodyMeshes, createStage, type Stage } from "../../render";
 
 // A few bodies at rest. No forces and no integrator yet: this page only proves
 // the engine -> renderer pipeline works. Real physics starts with the next sims.
@@ -10,15 +10,22 @@ const world = new World([
   createBody({ id: "c", position: new Vec3(-2, 0.5, 2), radius: 0.15 }),
 ]);
 
-const stage = createStage(document.getElementById("sim")!);
+const readout = document.getElementById("readout")!;
+
+let stage: Stage;
+try {
+  stage = createStage(document.getElementById("sim")!);
+} catch (err) {
+  // Most often: WebGL is turned off or unavailable in this browser.
+  readout.textContent = `Could not start 3D view: ${err instanceof Error ? err.message : String(err)}`;
+  throw err;
+}
 const meshes = new BodyMeshes(stage.scene, {
   sun: 0xffb000,
   a: 0x58a6ff,
   b: 0x3fb950,
   c: 0xf778ba,
 });
-
-const readout = document.getElementById("readout")!;
 
 stage.run((dt) => {
   world.advance(dt);
