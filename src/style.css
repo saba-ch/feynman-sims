@@ -1,0 +1,21 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #0e1117;
+  color: #e6edf3;
+}
+html, body { margin: 0; height: 100%; }
+a { color: #58a6ff; }
+
+.sim { position: fixed; inset: 0; }
+.panel {
+  position: fixed; top: 12px; left: 12px; max-width: 340px;
+  padding: 10px 14px; border-radius: 8px;
+  background: rgba(22, 27, 34, 0.85); border: 1px solid #30363d;
+  font-size: 14px; line-height: 1.4;
+}
+.panel h1 { font-size: 16px; margin: 0 0 4px; }
+.panel p { margin: 4px 0; color: #9da7b3; }
+
+.home { max-width: 720px; margin: 48px auto; padding: 0 20px; line-height: 1.5; }
+.home li { margin: 6px 0; }

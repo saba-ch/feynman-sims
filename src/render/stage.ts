@@ -1,0 +1,77 @@
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+export interface StageOptions {
+  /** Size of the floor grid in world units. */
+  gridSize?: number;
+  /** Starting camera position. */
+  cameraPosition?: [number, number, number];
+}
+
+export interface Stage {
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  renderer: THREE.WebGLRenderer;
+  controls: OrbitControls;
+  /** Calls `frame(dtSeconds)` every animation frame, then renders. */
+  run(frame: (dtSeconds: number) => void): void;
+}
+
+/**
+ * Sets up a 3D view inside `container`: camera, lights, a grid with x/y/z
+ * axes, and mouse orbit controls (drag to rotate, scroll to zoom, right-drag
+ * to pan). Rendering only: no physics happens here.
+ */
+export function createStage(container: HTMLElement, opts: StageOptions = {}): Stage {
+  const { gridSize = 10, cameraPosition = [6, 5, 8] } = opts;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0e1117);
+
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.01, 1000);
+  camera.position.set(...cameraPosition);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(window.devicePixelRatio);
+  container.appendChild(renderer.domElement);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+  const sun = new THREE.DirectionalLight(0xffffff, 2);
+  sun.position.set(5, 10, 7);
+  scene.add(sun);
+
+  const grid = new THREE.GridHelper(gridSize, gridSize, 0x444c56, 0x2a2f37);
+  scene.add(grid);
+  // Red = x, green = y (up), blue = z.
+  scene.add(new THREE.AxesHelper(gridSize / 2));
+
+  const resize = () => {
+    const { clientWidth: w, clientHeight: h } = container;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / Math.max(h, 1);
+    camera.updateProjectionMatrix();
+  };
+  new ResizeObserver(resize).observe(container);
+  resize();
+
+  const clock = new THREE.Clock();
+
+  return {
+    scene,
+    camera,
+    renderer,
+    controls,
+    run(frame) {
+      renderer.setAnimationLoop(() => {
+        // Cap dt so a hidden tab does not cause one giant jump when it comes back.
+        const dt = Math.min(clock.getDelta(), 0.1);
+        frame(dt);
+        controls.update();
+        renderer.render(scene, camera);
+      });
+    },
+  };
+}
