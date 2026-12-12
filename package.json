@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "shots": "npm run build && node scripts/shots.mjs",
-    "artifact": "npm run build && node scripts/artifact.mjs",
+    "artifact": "node scripts/artifact.mjs",
     "test": "vitest run"
   },
   "dependencies": {
