@@ -23,12 +23,33 @@ Other commands:
 - `npm run build`: type-check and build a static site into `dist/`
 - `npm run preview`: serve the built site locally
 - `npm run typecheck`: type-check only
+- `npm run shots`: build and screenshot-check every page (see below)
+- `npm run artifact`: build one self-contained HTML file per sim for Claude artifacts
 
-## Online
+## Checking with screenshots
 
-Every push to `main` builds the site and publishes it with GitHub Pages
-(`.github/workflows/deploy.yml`), so each sim also has its own link:
-https://saba-ch.github.io/feynman-sims/
+```sh
+npx playwright install chromium   # once per machine
+npm run shots
+```
+
+This builds the site, opens every page in headless Chromium (software WebGL, no
+GPU needed) on a normal screen and a Retina-style screen, and saves screenshots to
+`shots/`. It fails if a page logs an error, or if a sim's 3D canvas doesn't fill the
+window, is blank, is badly off-center, or doesn't follow a window resize. Run it
+before every push; the deploy runs it too and won't publish if it fails. Set
+`CHROMIUM_PATH` to use a different Chromium binary.
+
+## Where the sims are published
+
+Each sim is published two ways:
+
+- **GitHub Pages:** every push to `main` runs the checks and publishes the site
+  (`.github/workflows/deploy.yml`): https://saba-ch.github.io/feynman-sims/
+- **Claude artifact:** each finished sim is also published as a private page that
+  opens inside the Claude app. `npm run artifact` writes one self-contained HTML
+  file per sim to `dist-artifact/`, which is what gets published. The repo stays the
+  source; an artifact is a copy that is republished when the sim changes.
 
 ## How it's organised
 
@@ -52,7 +73,9 @@ steps it, and hands the bodies to `render/` to draw.
 1. Copy `src/sims/00-hello-3d` to a new folder, e.g. `src/sims/09-orbit`.
    Prefix the folder with the lecture chapter so they sort in reading order.
 2. Change the title and text in its `index.html`, and the physics in its `main.ts`.
-3. Add a link to it in the root `index.html`.
+3. Give its `index.html` a `<meta name="description">` saying what the page shows.
+4. Add a link to it in the root `index.html`.
+5. Run `npm run shots` and look at its screenshots before pushing.
 
 Any folder in `src/sims` with an `index.html` is picked up as a page automatically,
 in dev and in the build.

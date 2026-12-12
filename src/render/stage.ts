@@ -33,6 +33,11 @@ export function createStage(container: HTMLElement, opts: StageOptions = {}): St
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(window.devicePixelRatio);
+  // The canvas always fills its container in CSS pixels. We resize its drawing
+  // buffer ourselves below (setSize with updateStyle = false), so without these
+  // styles a Retina screen (devicePixelRatio 2) would show the canvas at twice
+  // the window size and the scene would end up in the bottom-right corner.
+  Object.assign(renderer.domElement.style, { display: "block", width: "100%", height: "100%" });
   container.appendChild(renderer.domElement);
 
   const controls = new OrbitControls(camera, renderer.domElement);
