@@ -24,6 +24,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Engine tests: physics laws that should always hold.
+      - run: npm test
       - run: npx playwright install --with-deps chromium
       # Builds the site, then screenshots every page and fails on errors,
       # blank canvases or a badly framed scene.

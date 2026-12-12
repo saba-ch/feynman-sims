@@ -5,7 +5,7 @@
 // screen (DPR 1) and a Retina-style screen (DPR 2). Screenshots go to shots/.
 //
 // A page fails if it logs a console error or throws, and a sim page also fails
-// if its 3D canvas does not fill the window, is (nearly) blank, or its picture
+// if its 3D canvas (the one inside #sim; graphs have canvases too) does not fill the window, is (nearly) blank, or its picture
 // is not roughly centered.
 //
 // One-time setup on a new machine: `npx playwright install chromium`.
@@ -83,7 +83,7 @@ for (const page of pages) {
 
     if (page.isSim) {
       const canvas = await tab.evaluate(() => {
-        const c = document.querySelector("canvas");
+        const c = document.querySelector("#sim canvas");
         if (!c) return null;
         const r = c.getBoundingClientRect();
         return { left: r.left, top: r.top, w: r.width, h: r.height, pw: c.width, ph: c.height,
@@ -99,9 +99,9 @@ for (const page of pages) {
         if (!near(canvas.pw, canvas.w * canvas.dpr) || !near(canvas.ph, canvas.h * canvas.dpr)) {
           problems.push(`canvas buffer is ${canvas.pw}x${canvas.ph}, expected ${canvas.w * canvas.dpr}x${canvas.h * canvas.dpr}`);
         }
-        const shot = PNG.sync.read(await tab.locator("canvas").screenshot({
-          // Hide overlays such as the info panel so only the 3D picture is measured.
-          style: "body *:not(canvas):not(:has(canvas)) { visibility: hidden !important; }",
+        const shot = PNG.sync.read(await tab.locator("#sim canvas").screenshot({
+          // Hide overlays (info panel, graphs, tables) so only the 3D picture is measured.
+          style: "body > *:not(#sim) { visibility: hidden !important; }",
         }));
         const a = analyse(shot);
         if (a.coverage < 0.01) problems.push(`canvas looks blank (${(a.coverage * 100).toFixed(2)}% drawn)`);
@@ -116,7 +116,7 @@ for (const page of pages) {
       await tab.setViewportSize({ width: 900, height: 700 });
       await tab.waitForTimeout(300);
       const r = await tab.evaluate(() => {
-        const c = document.querySelector("canvas");
+        const c = document.querySelector("#sim canvas");
         const b = c?.getBoundingClientRect();
         return b && { w: b.width, h: b.height, pw: c.width, dpr: devicePixelRatio };
       });

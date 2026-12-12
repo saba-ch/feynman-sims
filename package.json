@@ -10,10 +10,12 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "shots": "npm run build && node scripts/shots.mjs",
-    "artifact": "npm run build && node scripts/artifact.mjs"
+    "artifact": "npm run build && node scripts/artifact.mjs",
+    "test": "vitest run"
   },
   "dependencies": {
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "uplot": "^1.6.32"
   },
   "devDependencies": {
     "@types/pngjs": "^6.0.5",
@@ -21,6 +23,7 @@
     "playwright": "^1.63.0",
     "pngjs": "^7.0.0",
     "typescript": "^7.0.2",
-    "vite": "^8.4.2"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>01 · Atoms in motion</title>
+    <meta name="description" content="Interactive 3D simulation for Feynman Lectures Vol. I chapter 1, Atoms in Motion: hundreds of small coloured balls fly around inside a wireframe box and bounce off its walls, coloured by speed from blue (slow) to red (fast). Sliders change the number of atoms, their speed and the size of the box, and a live graph shows the pressure on the walls from the atoms hitting them, next to a dashed predicted line." />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="sim" class="sim"></div>
+    <div class="panel">
+      <h1>01 · Atoms in motion</h1>
+      <p class="chapter">Feynman Vol. I, ch. 1, section 1-2: Matter is made of atoms</p>
+      <p>
+        Feynman starts with one idea: everything is made of atoms that keep jiggling. Here
+        they are a gas in a box. Each atom flies in a straight line until it hits a wall,
+        then bounces off like a ball off a mirror. They don't touch each other yet (that
+        comes in chapter 39).
+      </p>
+      <p>
+        Two things to watch. <b>Temperature</b> is how fast the atoms jiggle (their average
+        kinetic energy). <b>Pressure</b> is the push on the walls: every hit gives the wall a
+        tiny shove, and many shoves add up to a steady push.
+      </p>
+      <h2>Try</h2>
+      <div id="controls"></div>
+      <p id="readout" class="readout"></p>
+      <h2>Notice</h2>
+      <p class="notice">
+        Double the number of atoms and the pressure doubles. Double their speed and it goes up
+        four times: twice as many hits, each one twice as hard. That's why heating a gas raises
+        its pressure. Squeeze the box and the pressure climbs too, as Feynman describes with
+        his piston. The dashed line is a formula you'll derive in chapter 39; the measured
+        pressure hovers around it.
+      </p>
+      <p>Drag to orbit, scroll to zoom.</p>
+      <p><a href="../../../">All sims</a></p>
+    </div>
+    <div id="graphs" class="graphs"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

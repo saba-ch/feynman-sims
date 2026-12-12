@@ -23,6 +23,7 @@ Other commands:
 - `npm run build`: type-check and build a static site into `dist/`
 - `npm run preview`: serve the built site locally
 - `npm run typecheck`: type-check only
+- `npm test`: run the engine tests (physics laws that should always hold)
 - `npm run shots`: build and screenshot-check every page (see below)
 - `npm run artifact`: build one self-contained HTML file per sim for Claude artifacts
 
@@ -59,11 +60,22 @@ src/
     vec3.ts         3D vectors
     body.ts         a point mass (mass, position, velocity)
     integrator.ts   the interface for stepping bodies forward in time
+    integrators.ts  Euler's method (ch. 1); better ones come in ch. 9
     world.ts        holds the bodies and the clock, steps with a fixed dt
-  render/     Three.js helpers: scene, camera, orbit controls, spheres for bodies
+    random.ts       seeded random numbers and random 3D directions (ch. 1)
+    box.ts          bouncing off the walls of a box, and the push on the walls (ch. 1)
+    energy.ts       kinetic energy (ch. 1)
+    probe.ts        records numbers over time for graphs
+    engine.test.ts  tests: `npm test`
+  render/     Three.js helpers: scene, camera, orbit controls, spheres, uPlot graphs
+  ui.ts       sliders, buttons and dropdowns for the side panel
   sims/
-    00-hello-3d/    one folder per sim, each its own page (index.html + main.ts)
+    00-hello-3d/       the starter scene
+    01-atoms-in-box/   ch. 1: a gas of atoms in a box, temperature and pressure
 ```
+
+The engine only grows when a chapter needs a new piece, so you never read code ahead of the physics
+that explains it.
 
 The rule: `engine/` never imports Three.js. A sim builds a `World` from the engine,
 steps it, and hands the bodies to `render/` to draw.

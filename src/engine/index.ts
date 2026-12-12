@@ -1,5 +1,12 @@
 // The physics engine: plain TypeScript math, no rendering and no libraries.
+// It grows one piece at a time, as the chapters need it.
 export { Vec3 } from "./vec3";
 export { createBody, type Body } from "./body";
 export type { AccelerationFn, Integrator } from "./integrator";
 export { World } from "./world";
+// Added for chapter 1:
+export { Random } from "./random";
+export { euler } from "./integrators";
+export { bounceInBox, type WallHits } from "./box";
+export { kineticEnergy } from "./energy";
+export { Probe } from "./probe";

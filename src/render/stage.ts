@@ -6,6 +6,12 @@ export interface StageOptions {
   gridSize?: number;
   /** Starting camera position. */
   cameraPosition?: [number, number, number];
+  /** Point the camera orbits around. Default: the origin. */
+  target?: [number, number, number];
+  /** Which plane the floor grid lies in. "xz" is the floor (y up); "xy" faces the camera. */
+  gridPlane?: "xz" | "xy" | "none";
+  /** Length of the x/y/z axis lines; 0 hides them. Default: half the grid. */
+  axesLength?: number;
 }
 
 export interface Stage {
@@ -23,12 +29,13 @@ export interface Stage {
  * to pan). Rendering only: no physics happens here.
  */
 export function createStage(container: HTMLElement, opts: StageOptions = {}): Stage {
-  const { gridSize = 10, cameraPosition = [6, 5, 8] } = opts;
+  const { gridSize = 10, cameraPosition = [6, 5, 8], target = [0, 0, 0], gridPlane = "xz" } = opts;
+  const axesLength = opts.axesLength ?? gridSize / 2;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0e1117);
 
-  const camera = new THREE.PerspectiveCamera(50, 1, 0.01, 1000);
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.01, 5000);
   camera.position.set(...cameraPosition);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -42,16 +49,20 @@ export function createStage(container: HTMLElement, opts: StageOptions = {}): St
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
+  controls.target.set(...target);
 
   scene.add(new THREE.AmbientLight(0xffffff, 0.5));
   const sun = new THREE.DirectionalLight(0xffffff, 2);
   sun.position.set(5, 10, 7);
   scene.add(sun);
 
-  const grid = new THREE.GridHelper(gridSize, gridSize, 0x444c56, 0x2a2f37);
-  scene.add(grid);
-  // Red = x, green = y (up), blue = z.
-  scene.add(new THREE.AxesHelper(gridSize / 2));
+  if (gridPlane !== "none") {
+    const grid = new THREE.GridHelper(gridSize, gridSize, 0x444c56, 0x2a2f37);
+    if (gridPlane === "xy") grid.rotation.x = Math.PI / 2;
+    scene.add(grid);
+  }
+  // Red = x, green = y, blue = z.
+  if (axesLength > 0) scene.add(new THREE.AxesHelper(axesLength));
 
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = container;
