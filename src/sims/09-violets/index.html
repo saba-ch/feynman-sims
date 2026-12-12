@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>09 · The smell of violets</title>
+    <meta name="description" content="Interactive 3D simulation of Feynman Lectures Vol. I chapter 1, figures 1-9 and 1-10: a violet gives off alpha-irone molecules into air made of nitrogen, oxygen and water vapour. Nothing steers them; they are knocked about at random by the air, and now and then one wanders up to the nose. Trails show each molecule's zig-zag path, and graphs show their heights and how many reached the nose." />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="sim" class="sim"></div>
+    <div class="panel">
+      <h1>09 · The smell of violets</h1>
+      <p class="chapter">Feynman Vol. I, ch. 1, section 1-4, figures 1-9 and 1-10</p>
+      <p>
+        The <span style="color:#a371f7">purple floor</span> is a violet. Above it is air:
+        <span style="color:#6e9cff">nitrogen</span> (N₂), <span style="color:#ff6b6b">oxygen</span> (O₂) and a
+        little water vapour, because violets are wet (figure 1-9). Every few picoseconds the flower gives off
+        one big <span style="color:#b392f0">smell molecule</span>: alpha-irone, C₁₄H₂₂O, the molecule in
+        figure 1-10, a ring of carbons with a tail ending in an
+        <span style="color:#ff6b6b">oxygen</span>.
+      </p>
+      <p>The <span style="color:#f778ba">pink band</span> at the top is your nose.</p>
+      <h2>Try</h2>
+      <div id="controls"></div>
+      <p id="readout" class="readout"></p>
+      <h2>Notice</h2>
+      <p class="notice">
+        As Feynman says, the smell molecule "has no particular desire to get into our nose". Nothing pulls it up.
+        It flies a little way, gets hit by an air molecule, flies off another way, gets hit again. The coloured
+        trails show these zig-zag paths: each molecule walks many times farther than the 4 nm it needs to go up,
+        and some wander back down to the flower. Still, given time, every one of them gets to the nose by chance.
+        Untick "Air around the flower": with nothing to bump into, each one flies in a straight line.
+      </p>
+      <details>
+        <summary>What is real here, and what is simplified</summary>
+        <ul>
+          <li>Real sizes and units: nanometres (nm), picoseconds (ps), kelvin (K). The air is at room temperature, 300 K.</li>
+          <li>The air is packed about 40 times tighter than real air (like air at 40 times normal pressure). In real air a molecule flies about 70 nm between hits, so a box showing real air would be micrometres tall and you would wait much longer. Squeezed, the same random zig-zag fits into 6 nm.</li>
+          <li>The smell molecule uses "united atoms": each carbon and its hydrogens is one ball (15 balls in all), with standard sizes and stickiness (the TraPPE model). Its shape was computed from the real molecule, and it is held rigid. A real one flexes and its tail swings, which hardly changes how it drifts.</li>
+          <li>Real air near a violet has only a few smell molecules among billions of air molecules, so two of them almost never meet. Here up to 4 share a tiny box, and they would clump together into a little drop of oil (alpha-irone is an oily liquid). So smell molecules here pass through each other; they still bump into everything else.</li>
+          <li>Zig-zagging gets slower the farther you go: going 10 times as far takes about 100 times as long. In a box this short that hardly matters, but across a room, zig-zagging through still air would take hours. What brings you the smell of flowers in a room or a field is mostly the air itself moving, carrying the molecules along.</li>
+          <li>Feynman mentions three slightly different smell molecules of violets; this is one of them (alpha-irone).</li>
+          <li>Water vapour: the 4 water molecules are more than real air holds at this temperature for this much space, so now and then two stick together for a while.</li>
+          <li>The nose doesn't really catch every molecule that comes near; a few that touch the right spots inside it are enough to smell. Here every one that reaches the band counts, and is then taken out.</li>
+          <li>The box's sides wrap around, so a molecule leaving one side comes back on the other: the box stands for a thin column of a big room.</li>
+        </ul>
+      </details>
+      <p>Drag to orbit, scroll to zoom.</p>
+      <p><a href="../../../">All sims</a></p>
+    </div>
+    <div id="graphs" class="graphs"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -32,3 +32,4 @@ export { EvaporationCounter, findClusters } from "./evaporation";
 export { ICE_A, ICE_C, iceCrystal, iceLikeness, type IceWater } from "./ice";
 export { SALT_SPACING, addSaltCrystal, saltPieces, watersTouchingIons } from "./salt";
 export { Burner, GRAPHITE_A, GRAPHITE_LAYER, addCoal, coalSize, type BurnSettings } from "./burning";
+export { IRONE, IRONE_BONDS } from "./violets";

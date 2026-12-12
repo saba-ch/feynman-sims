@@ -85,6 +85,7 @@ src/
     06-ice/            ch. 1, 1-2 (fig. 1-4): ice, 240 real water molecules; melts from the surface
     07-salt/           ch. 1, 1-3 (figs. 1-6, 1-7): salt crystal dissolving in water; ions wrapped in water
     08-burning/        ch. 1, 1-4 (fig. 1-8): carbon burning in oxygen; a match starts a fire that feeds itself
+    09-violets/        ch. 1, 1-4 (figs. 1-9, 1-10): the smell of violets; alpha-irone zig-zagging through air to the nose
 ```
 
 The engine only grows when a chapter needs a new piece, so you never read code ahead of the physics

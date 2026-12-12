@@ -47,7 +47,8 @@ export interface AtomKind {
   fixed?: boolean;
 }
 
-export const KIND = { waterO: 0, waterH: 1, nitrogen: 2, oxygen: 3, sodium: 4, chloride: 5, coal: 6, carbonInCO: 7 } as const;
+export const KIND = { waterO: 0, waterH: 1, nitrogen: 2, oxygen: 3, sodium: 4, chloride: 5, coal: 6, carbonInCO: 7,
+  ch3: 8, ch2: 9, ch: 10, cBare: 11, chDouble: 12, cDouble: 13, cKetone: 14, oKetone: 15 } as const;
 
 export const ATOM_KINDS: readonly AtomKind[] = [
   { name: "oxygen (in water)", mass: 15.9994, charge: -0.8476, sigma: 0.3166, epsilon: 0.65 },
@@ -64,6 +65,20 @@ export const ATOM_KINDS: readonly AtomKind[] = [
   { name: "carbon (in coal)", mass: 12.011, charge: 0, sigma: 0.34, epsilon: 0.233, fixed: true },
   // Carbon monoxide is two uncharged balls like N2 and O2; its oxygen is the same as O2's.
   { name: "carbon (in CO)", mass: 12.011, charge: 0, sigma: 0.33, epsilon: 0.33 },
+  // Big carbon molecules (like the smell of violets, violets.ts) use the
+  // "united atom" trick: each carbon and the hydrogens stuck to it count as
+  // one ball, a little bigger and heavier than the carbon alone. Sizes and
+  // stickiness are the TraPPE values (Martin and Siepmann 1998 to 2004),
+  // fitted so liquids made of them boil at the right temperature.
+  { name: "CH3 group", mass: 15.035, charge: 0, sigma: 0.375, epsilon: 0.8148 },
+  { name: "CH2 group", mass: 14.027, charge: 0, sigma: 0.395, epsilon: 0.3825 },
+  { name: "CH group", mass: 13.019, charge: 0, sigma: 0.468, epsilon: 0.0831 },
+  { name: "carbon with no hydrogen", mass: 12.011, charge: 0, sigma: 0.64, epsilon: 0.0042 },
+  { name: "=CH group (double bond)", mass: 13.019, charge: 0, sigma: 0.373, epsilon: 0.3908 },
+  { name: "=C (double bond, no hydrogen)", mass: 12.011, charge: 0, sigma: 0.385, epsilon: 0.1663 },
+  // In C=O the oxygen pulls the shared electrons toward itself, so it ends up a bit - and the carbon a bit +.
+  { name: "carbon (of C=O)", mass: 12.011, charge: 0.424, sigma: 0.382, epsilon: 0.3326 },
+  { name: "oxygen (of C=O)", mass: 15.999, charge: -0.424, sigma: 0.305, epsilon: 0.6568 },
 ];
 
 /** A molecule's recipe: its atoms in place around (0, 0, 0), and which pairs are bonded. */
@@ -72,6 +87,12 @@ export interface Recipe {
   atoms: { kind: number; at: [number, number, number] }[];
   /** Pairs of atom numbers (within this molecule) held at a fixed distance. */
   bonds: [number, number][];
+  /**
+   * True for a molecule held completely rigid by more rods than it strictly
+   * needs (see violets.ts). Then it can move 6 ways (3 along, 3 turning),
+   * whatever the number of rods.
+   */
+  rigid?: boolean;
 }
 
 const HOH = (109.47 * Math.PI) / 180; // the angle between the two O-H bonds in SPC/E
@@ -116,6 +137,11 @@ export const CL: Recipe = { name: "Cl-", atoms: [{ kind: KIND.chloride, at: [0, 
 
 const RECIPES: Record<string, Recipe> = { H2O: WATER, N2, O2, "Na+": NA, "Cl-": CL, CO, C: COAL };
 
+/** Lets other files add recipes (like violets.ts), so snapshots can name them. */
+export function registerRecipe(recipe: Recipe): void {
+  RECIPES[recipe.name] = recipe;
+}
+
 /**
  * A saved moment of a MolecularSystem: the box, and for each molecule its
  * recipe's name and each atom's [x, y, z, vx, vy, vz]. Small enough to ship
@@ -140,6 +166,7 @@ export interface Molecule {
 
 /** Ways a molecule can move: 3 per atom, minus 1 per rigid bond (water 6, N2 and O2 5). */
 export function freedoms(recipe: Recipe): number {
+  if (recipe.rigid) return 6;
   return 3 * recipe.atoms.length - recipe.bonds.length;
 }
 
@@ -223,7 +250,13 @@ export class MolecularSystem {
       const fits = recipe.atoms.every((a) => {
         const p = rotate(q, a.at);
         const x = center.x + p[0], y = center.y + p[1], z = center.z + p[2];
-        return this.bodies.every((b) => (b.position.x - x) ** 2 + (b.position.y - y) ** 2 + (b.position.z - z) ** 2 >= minDistance ** 2);
+        const [Lx, , Lz] = this.size;
+        return this.bodies.every((b) => {
+          let dx = b.position.x - x, dz = b.position.z - z;
+          // With wrapping sides, an atom just past the right edge is right next to one at the left edge.
+          if (this.periodicSides) { dx -= Lx * Math.round(dx / Lx); dz -= Lz * Math.round(dz / Lz); }
+          return dx * dx + (b.position.y - y) ** 2 + dz * dz >= minDistance ** 2;
+        });
       });
       if (fits) return this.add(recipe, center, q);
     }
@@ -280,6 +313,17 @@ export class MolecularSystem {
     return sys;
   }
 
+  /**
+   * Recipes whose molecules don't push or pull each other (they still feel
+   * everything else). For a few molecules standing in for a very thin gas of
+   * them, which in reality would almost never meet (see sim 09).
+   */
+  private passThrough: Recipe[] = [];
+  letPassThroughEachOther(recipe: Recipe): void {
+    if (!this.passThrough.includes(recipe)) this.passThrough.push(recipe);
+    this.reindex();
+  }
+
   /** Rebuilds molOf and the bond list after molecules are added or removed. */
   private reindex(): void {
     this.forgetList();
@@ -290,8 +334,11 @@ export class MolecularSystem {
       for (let k = 0; k < m.recipe.atoms.length; k++) {
         // All fixed atoms get the same "molecule" number, -1, so (like atoms
         // of one molecule) they skip each other in the force loop.
+        // Molecules of a recipe in `passThrough` all share one number too
+        // (-2, -3, ...), so they ignore each other.
         const isFixed = ATOM_KINDS[m.recipe.atoms[k].kind].fixed === true;
-        this.molOf[m.first + k] = isFixed ? -1 : mi;
+        const group = this.passThrough.indexOf(m.recipe);
+        this.molOf[m.first + k] = isFixed ? -1 : group >= 0 ? -2 - group : mi;
         if (isFixed) this.fixed.push(m.first + k);
       }
       for (const [a, b] of m.recipe.bonds) {
