@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>03 · Water evaporating</title>
+    <meta name="description" content="Interactive 3D simulation of Feynman Lectures Vol. I chapter 1, figure 1-5: the surface of hot water under air, built from real molecules. Water molecules (one oxygen, two hydrogens) sit at the bottom; nitrogen and oxygen molecules and water vapour fly above. Live counts show molecules leaving the water and coming back. Blow away the vapour and leaving wins, so the water cools, as when you blow on soup. Graphs show water temperature in kelvin and the leaving and returning counts over picoseconds." />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="sim" class="sim"></div>
+    <div class="panel">
+      <h1>03 · Water evaporating</h1>
+      <p class="chapter">Feynman Vol. I, ch. 1, section 1-3, figure 1-5: water in air</p>
+      <p>
+        Hot water at the bottom, made of real water molecules: an
+        <span style="color:#ff6b6b">oxygen</span> with two
+        <span style="color:#f0f0f0">hydrogens</span>. Above it is air:
+        <span style="color:#6c8cff">nitrogen</span> (N<sub>2</sub>) and
+        <span style="color:#ff6b6b">oxygen</span> (O<sub>2</sub>) molecules, plus water molecules that
+        have escaped, shown in <span style="color:#f0b429">yellow</span>.
+      </p>
+      <p>
+        Feynman: once in a while a molecule at the surface gets a hard enough kick to fly off, and
+        "molecule by molecule, the water disappears". But vapour molecules also hit the water and
+        stick. In a closed pot the two balance.
+      </p>
+      <h2>Try</h2>
+      <div id="controls"></div>
+      <p id="readout" class="readout"></p>
+      <h2>Notice</h2>
+      <p class="notice">
+        With the lid on, the yellow (leaving) and blue (coming back) lines climb together, and the
+        water's temperature stays level. Press Blow: the vapour is carried off, nothing comes back,
+        and the water cools, because the molecules that escape are the fastest ones. That's why
+        you blow on soup.
+      </p>
+      <details>
+        <summary>What is real here, and what is simplified</summary>
+        <ul>
+          <li>Real sizes and units: nanometres (nm), picoseconds (ps, a trillionth of a second), kelvin (K).</li>
+          <li>Water is the SPC/E model: three charged points in water's real shape. The pull between the slightly positive hydrogens of one molecule and the negative oxygen of another (a hydrogen bond) comes from those charges. Real hydrogen bonds have quantum effects this leaves out, but the model gets water's density and the energy to boil it about right.</li>
+          <li>Bonds are rigid. A real O-H bond vibrates about 100 trillion times a second; following that would need 4 times more steps.</li>
+          <li>The water is at 500 K (227 °C), so you don't wait long between escapes. Real water this hot needs about 26 times normal air pressure to stay liquid, like in a pressure cooker. At room temperature a patch this small loses a molecule about once a nanosecond: about half an hour of watching here.</li>
+          <li>The box is only 2.4 nm wide and its sides wrap around: a molecule leaving through the right comes back in on the left. So it stands for a small patch of a big pot. The top is a lid.</li>
+          <li>The air is much denser than air in a kitchen, so a few molecules show up in a box this small.</li>
+          <li>Blow just removes water molecules once they are a little way above the surface, like a breeze carrying them off.</li>
+        </ul>
+      </details>
+      <p>Drag to orbit, scroll to zoom.</p>
+      <p><a href="../../../">All sims</a></p>
+    </div>
+    <div id="graphs" class="graphs"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

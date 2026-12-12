@@ -69,6 +69,9 @@ src/
     neighbours.ts   finds close pairs fast with a grid of cells (ch. 1, part 2)
     lennardJones.ts the force between two atoms: attract far, repel close (ch. 1, part 2)
     thermostat.ts   temperature, and gently heating or cooling toward a target (ch. 1, part 2)
+    molecules.ts    real molecules (water, N2, O2): charges, sizes, the forces between them (ch. 1, 1-3)
+    rattle.ts       stepping rigid molecules: velocity Verlet that keeps bond lengths fixed (ch. 1, 1-3)
+    evaporation.ts  which water molecules have left the water, and which came back (ch. 1, 1-3)
     *.test.ts       tests: `npm test`
   render/     Three.js helpers: scene, camera, orbit controls, spheres, uPlot graphs
   ui.ts       sliders, buttons and dropdowns for the side panel
@@ -76,6 +79,7 @@ src/
     00-hello-3d/       the starter scene
     01-atoms-in-box/   ch. 1: a gas of atoms in a box, temperature and pressure
     02-atoms-that-stick/  ch. 1, part 2: solid, liquid and gas from one force rule
+    03-evaporation/    ch. 1, 1-3 (fig. 1-5): water molecules leaving and returning; blowing cools it
 ```
 
 The engine only grows when a chapter needs a new piece, so you never read code ahead of the physics

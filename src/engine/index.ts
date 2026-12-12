@@ -21,3 +21,11 @@ export {
   averageNeighbours,
 } from "./lennardJones";
 export { temperatureOf, applyThermostat } from "./thermostat";
+// Chapter 1 section 1-3: real molecules.
+export { RattleVerlet, removeBondVelocities, type Constraint } from "./rattle";
+export {
+  K_B, COULOMB, KIND, ATOM_KINDS, WATER, N2, O2, MolecularSystem, freedoms, randomRotation, rotate,
+  type AtomKind, type Recipe, type Molecule, type Rotation, type Snapshot,
+} from "./molecules";
+export { forEachClosePairIn } from "./neighbours";
+export { EvaporationCounter } from "./evaporation";

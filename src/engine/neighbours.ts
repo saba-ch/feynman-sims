@@ -19,21 +19,48 @@ export function forEachClosePair(
   half: number,
   visit: (i: number, j: number, dx: number, dy: number, dz: number, r2: number) => void,
 ): void {
+  forEachClosePairIn(bodies, cutoff, [-half, -half, -half], [half, half, half], visit);
+}
+
+/**
+ * The same search for any box-shaped region from `min` to `max` (it doesn't
+ * have to be a cube: the water sims use a tall box, like a glass).
+ *
+ * `periodic` says which directions wrap around: a body near the right edge is
+ * then a neighbour of one near the left edge, and dx, dy, dz are the short way
+ * round ("minimum image").
+ */
+export function forEachClosePairIn(
+  bodies: readonly Body[],
+  cutoff: number,
+  min: readonly [number, number, number],
+  max: readonly [number, number, number],
+  visit: (i: number, j: number, dx: number, dy: number, dz: number, r2: number) => void,
+  periodic: readonly [boolean, boolean, boolean] = [false, false, false],
+): void {
   const n = bodies.length;
-  const cellsPerSide = Math.max(1, Math.floor((2 * half) / cutoff));
-  const cellSize = (2 * half) / cellsPerSide;
-  const cellCount = cellsPerSide ** 3;
+  const Lx = max[0] - min[0], Ly = max[1] - min[1], Lz = max[2] - min[2];
+  // A wrapping direction needs at least 3 cells, or the cell on the left and
+  // the cell on the right would be the same cell and pairs would be found twice.
+  const cells = (L: number, wraps: boolean) => {
+    const c = Math.max(1, Math.floor(L / cutoff));
+    return wraps && c < 3 ? 1 : c;
+  };
+  const nx = cells(Lx, periodic[0]), ny = cells(Ly, periodic[1]), nz = cells(Lz, periodic[2]);
+  const sx = (max[0] - min[0]) / nx, sy = (max[1] - min[1]) / ny, sz = (max[2] - min[2]) / nz;
 
   // A linked list per cell, stored in two flat arrays (fast, no allocations
   // per body): head[cell] is the first body in that cell, next[body] the one after.
-  const head = new Int32Array(cellCount).fill(-1);
+  const head = new Int32Array(nx * ny * nz).fill(-1);
   const next = new Int32Array(n);
-  const cellOf = (v: number) => Math.min(cellsPerSide - 1, Math.max(0, Math.floor((v + half) / cellSize)));
+  const clamp = (v: number, cells: number) => (v < 0 ? 0 : v >= cells ? cells - 1 : v);
   const cx = new Int32Array(n), cy = new Int32Array(n), cz = new Int32Array(n);
   for (let i = 0; i < n; i++) {
     const p = bodies[i].position;
-    cx[i] = cellOf(p.x); cy[i] = cellOf(p.y); cz[i] = cellOf(p.z);
-    const c = (cx[i] * cellsPerSide + cy[i]) * cellsPerSide + cz[i];
+    cx[i] = clamp(Math.floor((p.x - min[0]) / sx), nx);
+    cy[i] = clamp(Math.floor((p.y - min[1]) / sy), ny);
+    cz[i] = clamp(Math.floor((p.z - min[2]) / sz), nz);
+    const c = (cx[i] * ny + cy[i]) * nz + cz[i];
     next[i] = head[c];
     head[c] = i;
   }
@@ -42,19 +69,25 @@ export function forEachClosePair(
   for (let i = 0; i < n; i++) {
     const pi = bodies[i].position;
     // Look in the 3 x 3 x 3 block of cells around body i.
-    for (let ox = -1; ox <= 1; ox++) {
-      const x = cx[i] + ox;
-      if (x < 0 || x >= cellsPerSide) continue;
-      for (let oy = -1; oy <= 1; oy++) {
-        const y = cy[i] + oy;
-        if (y < 0 || y >= cellsPerSide) continue;
-        for (let oz = -1; oz <= 1; oz++) {
-          const z = cz[i] + oz;
-          if (z < 0 || z >= cellsPerSide) continue;
-          for (let j = head[(x * cellsPerSide + y) * cellsPerSide + z]; j !== -1; j = next[j]) {
+    for (let ox = nx === 1 ? 0 : -1; ox <= (nx === 1 ? 0 : 1); ox++) {
+      let x = cx[i] + ox;
+      if (periodic[0]) x = (x + nx) % nx;
+      else if (x < 0 || x >= nx) continue;
+      for (let oy = ny === 1 ? 0 : -1; oy <= (ny === 1 ? 0 : 1); oy++) {
+        let y = cy[i] + oy;
+        if (periodic[1]) y = (y + ny) % ny;
+        else if (y < 0 || y >= ny) continue;
+        for (let oz = nz === 1 ? 0 : -1; oz <= (nz === 1 ? 0 : 1); oz++) {
+          let z = cz[i] + oz;
+          if (periodic[2]) z = (z + nz) % nz;
+          else if (z < 0 || z >= nz) continue;
+          for (let j = head[(x * ny + y) * nz + z]; j !== -1; j = next[j]) {
             if (j <= i) continue; // visit each pair once
             const pj = bodies[j].position;
-            const dx = pj.x - pi.x, dy = pj.y - pi.y, dz = pj.z - pi.z;
+            let dx = pj.x - pi.x, dy = pj.y - pi.y, dz = pj.z - pi.z;
+            if (periodic[0]) dx -= Lx * Math.round(dx / Lx);
+            if (periodic[1]) dy -= Ly * Math.round(dy / Ly);
+            if (periodic[2]) dz -= Lz * Math.round(dz / Lz);
             const r2 = dx * dx + dy * dy + dz * dz;
             if (r2 < cutoff2) visit(i, j, dx, dy, dz, r2);
           }

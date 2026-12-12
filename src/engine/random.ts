@@ -38,4 +38,10 @@ export class Random {
     const r = Math.sqrt(1 - z * z);
     return new Vec3(r * Math.cos(phi), r * Math.sin(phi), z);
   }
+
+  /** A number from the bell curve (normal distribution) with mean 0 and spread 1 (Box-Muller). */
+  gaussian(): number {
+    const u = 1 - this.next(); // in (0, 1], so log(u) is finite
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * this.next());
+  }
 }
