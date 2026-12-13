@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>10 · Solid, liquid, gas</title>
+    <meta name="description" content="Interactive playground: 240 argon atoms in a flat box, held together by the Lennard-Jones force. Heat and cool them from crystal to liquid to gas and back, follow one atom and its neighbours, and watch live measures: temperature against heat put in (it stalls while melting and boiling), how far atoms wander in 10 ps, and how many are solid, liquid or gas. Predict-then-try questions built in. Physics written by hand, no engine." />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="sim" class="sim flat"></div>
+    <div class="panel">
+      <h1>10 · Solid, liquid, gas</h1>
+      <p class="chapter">Playground, going deeper into Feynman Vol. I, ch. 1, sections 1-2 and 1-3</p>
+      <p>
+        240 argon atoms in a flat box. Each pair pushes hard when they get closer than one atom across,
+        and pulls gently a little farther out (the Lennard-Jones force). That's all the physics there is.
+        Atoms are coloured <span style="color:#58a6ff">solid</span>, <span style="color:#3fb950">liquid</span>
+        or <span style="color:#f0883e">gas</span> by what they're doing. Click any atom to follow it.
+      </p>
+      <h2>Predict, then try</h2>
+      <div id="questions"></div>
+      <h2>Controls</h2>
+      <div id="controls"></div>
+      <p id="readout" class="readout"></p>
+      <details>
+        <summary>How each atom gets its colour</summary>
+        <ul>
+          <li><b>Touching</b>: two atoms closer than 1.5 atoms across touch. Your atom's touching neighbours have white rings.</li>
+          <li><b>Gas</b>: touches fewer than 1.5 others on average over the last 2 ps (free, except for quick bumps).</li>
+          <li><b>Solid</b>: touches others, moved less than 0.4 of a spacing in the last 10 ps (compared with the atoms around it, so a whole crystal swaying doesn't count), and its neighbours sit at the crystal's six-fold angles (0, 60, 120 ... degrees) and stay there.</li>
+          <li><b>Liquid</b>: everything else: still touching others, but moving on.</li>
+          <li>Near the edge of a crystal, or a liquid close to boiling, the line is a judgement call, so a few atoms flicker between colours.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>What is real here, and what is simplified</summary>
+        <ul>
+          <li>Real argon: atoms 0.34 nm across, a pull 119.8 K deep (in kelvin, the usual way to give it), mass 40. Argon atoms don't form bonds, so this one force describes them well. Time steps are 11 femtoseconds.</li>
+          <li>It's flat (2D) on purpose. You see every atom, no atom hides behind another, it runs smoothly, and you can count neighbours: 6 around each atom in the crystal. The physics is the same idea in 3D.</li>
+          <li>Being flat shifts the numbers. Real argon melts at 84 K and boils at 87 K (at normal air pressure). Flat argon here melts at about 45 K, because each atom has 6 neighbours instead of 12 holding it.</li>
+          <li>Above about 60 K, when kT is around half the pull's depth, there is no longer a sharp line between liquid and gas (the "critical point"). The green and orange there are rough.</li>
+          <li>The box is closed, so boiling isn't like a pot on a stove: the gas can't leave, it fills the box, and the temperature keeps creeping up while the liquid evaporates.</li>
+          <li>The heater puts heat into every atom evenly (like a microwave oven), rather than from one side.</li>
+          <li>Gravity is about 100 billion times stronger than real gravity. With real gravity, a puddle of 240 atoms wouldn't be flattened at all; here it is, so you can see a liquid take the shape of its container while a solid keeps its own.</li>
+          <li>The floor pulls atoms a little, half as hard as two atoms pull each other.</li>
+          <li>Real melting in 2D has an extra in-between stage (the "hexatic" phase) that you would need many thousands of atoms to see.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Read the code</summary>
+        <ul>
+          <li><a href="https://github.com/saba-ch/feynman-sims/blob/main/src/sims/10-solid-liquid-gas/physics.ts">physics.ts</a>: the force, the walls, gravity, the heater, and moving the atoms (velocity Verlet). No drawing.</li>
+          <li><a href="https://github.com/saba-ch/feynman-sims/blob/main/src/sims/10-solid-liquid-gas/measure.ts">measure.ts</a>: neighbours, wandering, the six-fold pattern, and the rule that names each atom's state.</li>
+          <li><a href="https://github.com/saba-ch/feynman-sims/blob/main/src/sims/10-solid-liquid-gas/main.ts">main.ts</a>: wires it together; draw.ts, graphs.ts and questions.ts do the rest.</li>
+        </ul>
+      </details>
+      <p><a href="../../../">All sims</a></p>
+    </div>
+    <div id="graphs" class="graphs"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

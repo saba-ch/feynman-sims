@@ -63,3 +63,16 @@ a { color: #58a6ff; }
   .panel { max-width: calc(100vw - 48px); max-height: 45vh; }
   .graphs { top: auto; bottom: 12px; max-height: 40vh; }
 }
+
+/* Predict-then-try question cards (10 · Solid, liquid, gas). */
+.question { border: 1px solid #30363d; border-radius: 6px; padding: 8px 10px; background: rgba(13, 17, 23, 0.6); }
+.question h3 { font-size: 14px; margin: 0 0 4px; color: #e6edf3; }
+.question p { color: #c9d1d9; }
+.question .watch { color: #d29922; }
+.question .choices { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; align-items: center; }
+.question button { background: #21262d; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 13px; }
+.question button:hover:not(:disabled) { background: #30363d; }
+.question button:disabled { opacity: 0.4; cursor: default; }
+.question button.picked { border-color: #58a6ff; background: #1f3a5f; }
+.question .nav { justify-content: space-between; border-top: 1px solid #21262d; padding-top: 6px; color: #9da7b3; font-size: 12px; }
+.sim.flat canvas { cursor: pointer; display: block; }
